@@ -1,10 +1,12 @@
 # Literature Survey
 
-## EmotionAI – Intelligent Emotion Visualization & Wellbeing Platform
+## Emotion Visualization Dashboard
+
+**EmotionAI — Intelligent Emotion Visualization & Wellbeing Platform**
 
 | Field | Detail |
 |---|---|
-| Project Title | EmotionAI – Intelligent Emotion Visualization & Wellbeing Platform |
+| Project Title | Emotion Visualization Dashboard (EmotionAI – Intelligent Emotion Visualization & Wellbeing Platform) |
 | Student Name | _[Your Name]_ |
 | Register / Roll No. | _[Your Register Number]_ |
 | Class / Branch | _[Class & Branch]_ |
@@ -16,7 +18,7 @@
 
 ## Abstract
 
-This literature survey reviews the scientific and technical foundations underlying the EmotionAI platform, an application that detects emotions through four complementary channels — facial expressions (webcam), written text, voice, and manual self-report — and unifies them into one record system for tracking, visualization, insight generation, and wellbeing support. The survey covers (i) psychological models of emotion, from discrete "basic emotion" theories to dimensional circumplex models; (ii) facial expression recognition, including benchmark datasets, single-shot detectors, and validity critiques; (iii) text sentiment and emotion analysis, contrasting lexicon-based methods with modern transformer models; (iv) speech emotion recognition, from hand-crafted acoustic features (GeMAPS) and acted corpora (IEMOCAP, RAVDESS) to self-supervised wav2vec2 representations runnable on-device; (v) ecological momentary assessment and digital mood tracking; (vi) information visualization for emotional data; (vii) gamification for sustained engagement; and (viii) privacy, ethics, and the limits of inferring inner states from observable signals. The survey closes with a comparative analysis of the approaches and identifies the research gap that EmotionAI addresses: a single, honest, multi-modal pipeline in which every detection — however obtained — is stored once, corrected by the user when needed, and reused consistently across analytics, journaling, insights, and reports. Twenty-four key sources are reviewed and cited.
+This literature survey reviews the scientific and technical foundations underlying the EmotionAI platform, an application that detects emotions through four complementary channels — facial expressions (webcam), written text, voice, and manual self-report — and unifies them into one record system for tracking, visualization, insight generation, and wellbeing support. The survey covers (i) psychological models of emotion, from discrete "basic emotion" theories to dimensional circumplex models; (ii) facial expression recognition, including benchmark datasets, single-shot detectors, and validity critiques; (iii) text sentiment and emotion analysis, contrasting lexicon-based methods with modern transformer models; (iv) speech emotion recognition, from hand-crafted acoustic features (GeMAPS) and acted corpora (IEMOCAP, RAVDESS) to self-supervised wav2vec2 representations runnable on-device; (v) ecological momentary assessment and digital mood tracking; (vi) information visualization for emotional data; (vii) gamification for sustained engagement; and (viii) privacy, ethics, and the limits of inferring inner states from observable signals. The survey closes with a comparative analysis of the approaches and identifies the research gap that EmotionAI addresses: a single, honest, multi-modal pipeline in which every detection — however obtained — is stored once, corrected by the user when needed, and reused consistently across analytics, journaling, insights, and reports, backed by a server-side SQLite database with a matching Supabase PostgreSQL schema for production deployment. Twenty-four key sources are reviewed and cited.
 
 **Keywords:** affective computing, emotion recognition, facial expression analysis, sentiment analysis, speech emotion recognition, wav2vec2, mood tracking, ecological momentary assessment, information visualization, digital wellbeing.
 
@@ -143,7 +145,7 @@ Deterding et al. [23] defined gamification as the use of game-design elements (p
 Mittelstadt [24] argues that high-level AI ethics principles cannot guarantee ethical practice without domain-specific safeguards. For emotion technology the safeguards are concrete:
 
 1. **Estimates, not diagnoses.** Following Barrett et al. [6], the UI repeatedly states that predictions are estimates; the assistant never diagnoses and redirects distress toward human support.
-2. **Consent and minimization.** Camera/microphone start only on explicit button press; text is stored only as the detection detail of an analysis the user chose to save; all data stays in the browser (`localStorage`); account/data deletion is one tap in Settings.
+2. **Consent and minimization.** Camera/microphone start only on explicit button press; text is stored only as the detection detail of an analysis the user chose to save; data is stored per-user in the server SQLite database when served by the Node server (browser `localStorage` remains only as a static-hosting fallback); account/data deletion is one tap in Settings.
 3. **Cultural humility.** Expression and prosody norms vary by culture, age, and neurotype; a model trained on acted Western corpora [15][16] will misread many users. Correction controls and multi-modal redundancy are the pragmatic mitigations.
 4. **No emotional blackmail by design.** Streaks and badges (Section 8) never penalize negative moods.
 
@@ -178,14 +180,14 @@ The table makes the design logic explicit: no single row is trustworthy alone (B
 1. **Unified multi-modal records** — face (real model), text (explainable lexicon), voice (pretrained wav2vec2), and manual check-ins all write the same schema (`userId, source, emotion, confidence, scores, detail, trigger, correctedEmotion`), and every dashboard, chart, calendar, insight, and report reads from that single source.
 2. **Correction as a first-class citizen** — users can override any AI label; corrections propagate to all analytics, modeling the human-in-the-loop stance the validity literature demands [6].
 3. **Evidence-bound insights** — frequency, trends, trigger analysis, pattern shift, and a weekday forecast with stated uncertainty are computed from the user's own records with date-range evidence; nothing is invented.
-4. **Local-first privacy with a production path** — per-user browser storage today; a complete Supabase schema (10 tables, indexes, RLS) ready for multi-device deployment tomorrow.
+4. **Private persistence with a production path** — per-user SQLite storage on the Node server today (accounts, detections, journal, gratitude, chat, and settings synced via API), with a complete Supabase schema (10 tables, indexes, RLS) ready for multi-device cloud deployment tomorrow.
 5. **Engagement without emotional coercion** — gamification rewards the act of checking in, including on sad days [19][23].
 
 ---
 
 ## 12. Conclusion
 
-The literature converges on a balanced verdict: modern models can estimate emotion from face, text, and voice well enough to support reflection, but not well enough to replace it. EmotionAI is built precisely on that verdict — capable detectors (in-browser face-expression CNNs and a wav2vec2 speech model), transparent text scoring, and rigorous EMA-style self-report, all feeding one honest, correctable record system that visualizes patterns without overstating them. The survey above shows that every major screen of the application traces to peer-reviewed foundations: Russell's circumplex for the wheel [1], Ekman's categories for the labels [2], SSD and FER research for the camera [7][8], VADER/EmoLex for text [12][13], GeMAPS corpora and wav2vec2 for voice [14]–[17], EMA for the check-in ritual [19][20], Munzner's visualization principles for the charts [22], Deterding's gamification cautions for the badges [23], and Mittelstadt's ethics framework for the privacy model [24]. Future work — transformer text classification, larger SER models, Supabase sync, and Capacitor mobile packaging — extends the same architecture rather than replacing it.
+The literature converges on a balanced verdict: modern models can estimate emotion from face, text, and voice well enough to support reflection, but not well enough to replace it. EmotionAI is built precisely on that verdict — capable detectors (in-browser face-expression CNNs and a wav2vec2 speech model), transparent text scoring, and rigorous EMA-style self-report, all feeding one honest, correctable record system that visualizes patterns without overstating them. The survey above shows that every major screen of the application traces to peer-reviewed foundations: Russell's circumplex for the wheel [1], Ekman's categories for the labels [2], SSD and FER research for the camera [7][8], VADER/EmoLex for text [12][13], GeMAPS corpora and wav2vec2 for voice [14]–[17], EMA for the check-in ritual [19][20], Munzner's visualization principles for the charts [22], Deterding's gamification cautions for the badges [23], and Mittelstadt's ethics framework for the privacy model [24]. Future work — transformer text classification, larger SER models, MediaPipe blendshapes, and Capacitor mobile packaging — extends the same architecture rather than replacing it; the included Supabase schema (Row-Level Security) provides the production migration path from the current SQLite server.
 
 ---
 
