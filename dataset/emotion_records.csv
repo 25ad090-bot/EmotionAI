@@ -1,0 +1,398 @@
+record_id,user_id,timestamp,date,time,source,emotion,confidence,sentiment,trigger,detail,corrected_emotion,valence,arousal
+rec_00168,user_003,2026-10-27 07:21:50,2026-10-27,07:21:50,text,happy,0.621,positive,,"I feel calm, happy and satisfied with life today",,0.85,0.48
+rec_00247,user_004,2026-10-27 08:29:00,2026-10-27,08:29:00,manual,sad,0.968,negative,Exercise,Argument with a close friend,,-0.7,-0.46
+rec_00078,user_002,2026-10-27 09:33:26,2026-10-27,09:33:26,text,fear,0.613,negative,,"Panic is rising, I feel terrified",,-0.57,0.78
+rec_00331,user_005,2026-10-27 09:43:04,2026-10-27,09:43:04,manual,happy,0.927,positive,Health & Sleep,Good news from a friend,,0.79,0.56
+rec_00001,user_001,2026-10-27 10:14:08,2026-10-27,10:14:08,text,neutral,0.88,neutral,,It is a regular working day like any other,,-0.07,-0.07
+rec_00329,user_005,2026-10-27 12:50:43,2026-10-27,12:50:43,face,sad,0.555,negative,,Webcam scan · 56% Sad,,-0.68,-0.46
+rec_00169,user_003,2026-10-27 16:11:08,2026-10-27,16:11:08,voice,angry,0.552,negative,,Voice tone · pitch 193 Hz · volume 38%,,-0.89,0.82
+rec_00330,user_005,2026-10-27 19:53:14,2026-10-27,19:53:14,text,neutral,0.79,neutral,,"Nothing unusual happened today, just a normal day",,0.07,-0.03
+rec_00246,user_004,2026-10-27 20:11:14,2026-10-27,20:11:14,voice,neutral,0.836,neutral,,Voice tone · pitch 112 Hz · volume 67%,,0.04,-0.03
+rec_00170,user_003,2026-10-28 10:23:44,2026-10-28,10:23:44,text,happy,0.722,positive,,"Today made me smile so much, I love this feeling",,0.85,0.61
+rec_00079,user_002,2026-10-28 10:40:16,2026-10-28,10:40:16,text,angry,0.883,negative,,I am angry about the broken promises,,-0.82,0.8
+rec_00080,user_002,2026-10-28 13:22:37,2026-10-28,13:22:37,voice,happy,0.757,positive,,Voice tone · pitch 211 Hz · volume 46%,,0.83,0.55
+rec_00171,user_003,2026-10-28 17:19:44,2026-10-28,17:19:44,voice,happy,0.639,positive,,Voice tone · pitch 252 Hz · volume 36%,,0.79,0.49
+rec_00333,user_005,2026-10-29 08:45:20,2026-10-29,08:45:20,voice,angry,0.706,negative,,Voice tone · pitch 296 Hz · volume 72%,,-0.84,0.83
+rec_00332,user_005,2026-10-29 09:09:59,2026-10-29,09:09:59,manual,sad,0.99,negative,,Argument with a close friend,,-0.65,-0.49
+rec_00248,user_004,2026-10-29 10:00:59,2026-10-29,10:00:59,manual,sad,0.902,negative,,Missed home today,disgust,-0.72,-0.46
+rec_00003,user_001,2026-10-29 10:48:21,2026-10-29,10:48:21,manual,happy,0.904,positive,Work,Finished a difficult task,,0.86,0.63
+rec_00249,user_004,2026-10-29 11:13:33,2026-10-29,11:13:33,manual,disgust,0.994,negative,,Saw litter everywhere,,-0.53,0.31
+rec_00172,user_003,2026-10-29 12:35:58,2026-10-29,12:35:58,face,angry,0.829,negative,,Webcam scan · 83% Angry,,-0.89,0.89
+rec_00002,user_001,2026-10-29 17:44:34,2026-10-29,17:44:34,manual,sad,0.892,negative,,Missed home today,,-0.71,-0.54
+rec_00173,user_003,2026-10-29 20:05:33,2026-10-29,20:05:33,text,angry,0.579,negative,,I am annoyed and irritated by constant delays,neutral,-0.79,0.8
+rec_00336,user_005,2026-10-30 10:58:33,2026-10-30,10:58:33,manual,neutral,0.97,neutral,Health & Sleep,Completed daily tasks,,-0.05,0.0
+rec_00250,user_004,2026-10-30 12:47:05,2026-10-30,12:47:05,face,fear,0.818,negative,,Webcam scan · 82% Fear,,-0.54,0.68
+rec_00251,user_004,2026-10-30 16:08:15,2026-10-30,16:08:15,text,happy,0.893,positive,,"I feel calm, happy and satisfied with life today",,0.89,0.52
+rec_00334,user_005,2026-10-30 16:21:23,2026-10-30,16:21:23,voice,happy,0.735,positive,,Voice tone · pitch 216 Hz · volume 9%,,0.83,0.51
+rec_00335,user_005,2026-10-30 16:58:39,2026-10-30,16:58:39,manual,happy,0.983,positive,,Good news from a friend,,0.83,0.56
+rec_00174,user_003,2026-10-30 19:28:07,2026-10-30,19:28:07,text,surprise,0.731,positive,,That result surprised everyone in the room,,0.24,0.9
+rec_00004,user_001,2026-10-30 19:39:56,2026-10-30,19:39:56,face,neutral,0.846,neutral,,Webcam scan · 85% Neutral,sad,0.04,0.08
+rec_00005,user_001,2026-10-30 19:55:06,2026-10-30,19:55:06,face,sad,0.9,negative,,Webcam scan · 90% Sad,,-0.72,-0.47
+rec_00082,user_002,2026-10-30 20:49:51,2026-10-30,20:49:51,text,happy,0.631,positive,,I am excited and grateful for this opportunity,,0.88,0.59
+rec_00081,user_002,2026-10-30 22:18:01,2026-10-30,22:18:01,text,disgust,0.652,negative,,The dirty place revolted me completely,,-0.56,0.3
+rec_00006,user_001,2026-10-31 08:40:10,2026-10-31,08:40:10,manual,angry,0.919,negative,,Unfair treatment today,,-0.84,0.88
+rec_00084,user_002,2026-10-31 09:08:50,2026-10-31,09:08:50,voice,angry,0.709,negative,,Voice tone · pitch 164 Hz · volume 29%,,-0.8,0.85
+rec_00175,user_003,2026-10-31 13:51:19,2026-10-31,13:51:19,manual,neutral,0.972,neutral,Work,Classes and revision as usual,,0.03,0.01
+rec_00083,user_002,2026-10-31 16:57:40,2026-10-31,16:57:40,manual,surprise,0.916,positive,Family,Found lost notes I needed,,0.22,0.94
+rec_00085,user_002,2026-10-31 19:47:55,2026-10-31,19:47:55,manual,sad,0.994,negative,,Felt left out by friends,,-0.67,-0.47
+rec_00007,user_001,2026-10-31 19:49:03,2026-10-31,19:49:03,manual,happy,0.897,positive,Exercise,Finished a difficult task,,0.85,0.61
+rec_00337,user_005,2026-10-31 21:34:34,2026-10-31,21:34:34,manual,happy,0.951,positive,,Great time with family,,0.79,0.56
+rec_00340,user_005,2026-11-01 07:43:07,2026-11-01,07:43:07,face,angry,0.81,negative,,Webcam scan · 81% Angry,,-0.84,0.88
+rec_00341,user_005,2026-11-01 08:59:32,2026-11-01,08:59:32,text,happy,0.661,positive,,What a joyful and amazing day with my friends,,0.92,0.53
+rec_00087,user_002,2026-11-01 09:14:30,2026-11-01,09:14:30,text,happy,0.758,positive,,"Wonderful surprise, I could not be happier",,0.87,0.54
+rec_00339,user_005,2026-11-01 09:16:35,2026-11-01,09:16:35,text,happy,0.887,positive,,"Great results, I am really pleased and proud",,0.87,0.54
+rec_00008,user_001,2026-11-01 09:47:35,2026-11-01,09:47:35,text,angry,0.709,negative,,I hate the disrespectful attitude I received,,-0.77,0.79
+rec_00086,user_002,2026-11-01 15:05:50,2026-11-01,15:05:50,manual,sad,0.869,negative,Health & Sleep,"Tough day, needed rest",,-0.65,-0.43
+rec_00088,user_002,2026-11-01 17:41:26,2026-11-01,17:41:26,manual,happy,0.856,positive,Friends & Social,Good news from a friend,,0.79,0.54
+rec_00338,user_005,2026-11-01 18:41:52,2026-11-01,18:41:52,text,neutral,0.607,neutral,,"Normal day, meetings and regular tasks",,-0.07,-0.07
+rec_00177,user_003,2026-11-02 08:42:55,2026-11-02,08:42:55,text,angry,0.679,negative,,I am mad at being ignored and disrespected,,-0.87,0.79
+rec_00342,user_005,2026-11-02 09:14:08,2026-11-02,09:14:08,text,neutral,0.864,neutral,,Mood is stable and everything is fine,,-0.06,0.03
+rec_00179,user_003,2026-11-02 11:17:12,2026-11-02,11:17:12,text,neutral,0.592,neutral,,"Feeling neutral and relaxed, nothing to report",,0.07,0.06
+rec_00176,user_003,2026-11-02 13:18:26,2026-11-02,13:18:26,manual,happy,0.946,positive,Weather,Good news from a friend,,0.92,0.53
+rec_00090,user_002,2026-11-02 17:13:28,2026-11-02,17:13:28,manual,angry,0.904,negative,Exercise,Unfair treatment today,fear,-0.9,0.79
+rec_00009,user_001,2026-11-02 19:09:40,2026-11-02,19:09:40,text,happy,0.771,positive,,"I feel calm, happy and satisfied with life today",,0.93,0.55
+rec_00089,user_002,2026-11-02 21:26:37,2026-11-02,21:26:37,manual,neutral,0.912,neutral,,Regular routine day,,0.07,-0.04
+rec_00178,user_003,2026-11-02 22:53:00,2026-11-02,22:53:00,voice,neutral,0.689,neutral,,Voice tone · pitch 279 Hz · volume 62%,,0.05,-0.04
+rec_00010,user_001,2026-11-02 22:55:00,2026-11-02,22:55:00,manual,surprise,0.983,positive,,Received an unexpected gift,,0.22,0.85
+rec_00344,user_005,2026-11-03 08:13:47,2026-11-03,08:13:47,text,neutral,0.628,neutral,,"Routine day today, mostly normal activities",,-0.04,0.05
+rec_00252,user_004,2026-11-03 09:10:28,2026-11-03,09:10:28,manual,angry,0.93,negative,Other,Frustrating meeting at work,,-0.91,0.8
+rec_00091,user_002,2026-11-03 16:41:40,2026-11-03,16:41:40,manual,fear,0.968,negative,,Worried about exam results,,-0.6,0.8
+rec_00343,user_005,2026-11-03 17:23:00,2026-11-03,17:23:00,face,fear,0.602,negative,,Webcam scan · 60% Fear,neutral,-0.57,0.76
+rec_00253,user_004,2026-11-03 17:52:45,2026-11-03,17:52:45,manual,surprise,0.975,positive,Friends & Social,Received an unexpected gift,,0.23,0.83
+rec_00256,user_004,2026-11-04 07:04:12,2026-11-04,07:04:12,manual,neutral,0.869,neutral,Other,Quiet day at home,surprise,-0.01,0.04
+rec_00255,user_004,2026-11-04 08:49:14,2026-11-04,08:49:14,text,happy,0.688,positive,,What a joyful and amazing day with my friends,,0.81,0.6
+rec_00254,user_004,2026-11-04 09:25:54,2026-11-04,09:25:54,text,angry,0.642,negative,,I am angry about the broken promises,,-0.8,0.79
+rec_00093,user_002,2026-11-04 10:11:07,2026-11-04,10:11:07,manual,surprise,0.852,positive,Work,A friend visited suddenly,,0.18,0.94
+rec_00092,user_002,2026-11-04 19:14:21,2026-11-04,19:14:21,text,neutral,0.771,neutral,,A typical day with classes and homework,,-0.06,-0.06
+rec_00012,user_001,2026-11-04 20:58:00,2026-11-04,20:58:00,face,fear,0.597,negative,,Webcam scan · 60% Fear,,-0.47,0.8
+rec_00011,user_001,2026-11-04 22:48:11,2026-11-04,22:48:11,manual,angry,0.944,negative,Family,Someone broke a promise,,-0.9,0.92
+rec_00257,user_004,2026-11-05 13:22:13,2026-11-05,13:22:13,manual,neutral,0.917,neutral,Friends & Social,Classes and revision as usual,,-0.0,0.06
+rec_00095,user_002,2026-11-05 13:25:27,2026-11-05,13:25:27,face,surprise,0.932,positive,,Webcam scan · 93% Surprise,happy,0.22,0.84
+rec_00094,user_002,2026-11-05 13:49:23,2026-11-05,13:49:23,manual,angry,0.926,negative,Health & Sleep,Someone broke a promise,,-0.78,0.78
+rec_00180,user_003,2026-11-05 16:55:03,2026-11-05,16:55:03,manual,happy,0.916,positive,Work,Lovely weather and a morning walk,,0.93,0.51
+rec_00347,user_005,2026-11-06 11:37:09,2026-11-06,11:37:09,manual,fear,0.897,negative,Exercise,Health check-up coming up,,-0.59,0.79
+rec_00258,user_004,2026-11-06 12:26:12,2026-11-06,12:26:12,text,surprise,0.642,positive,,"Wow, this result surprised me completely",,0.3,0.88
+rec_00181,user_003,2026-11-06 15:49:43,2026-11-06,15:49:43,manual,neutral,0.981,neutral,Health & Sleep,Nothing special happened,,0.01,0.01
+rec_00182,user_003,2026-11-06 17:11:40,2026-11-06,17:11:40,face,surprise,0.57,positive,,Webcam scan · 57% Surprise,,0.27,0.88
+rec_00345,user_005,2026-11-06 19:59:35,2026-11-06,19:59:35,face,angry,0.672,negative,,Webcam scan · 67% Angry,happy,-0.9,0.86
+rec_00346,user_005,2026-11-06 21:22:08,2026-11-06,21:22:08,manual,surprise,0.893,positive,,Unexpected day off,,0.24,0.92
+rec_00348,user_005,2026-11-07 09:46:21,2026-11-07,09:46:21,face,neutral,0.701,neutral,,Webcam scan · 70% Neutral,,0.01,-0.05
+rec_00183,user_003,2026-11-07 12:19:24,2026-11-07,12:19:24,face,happy,0.651,positive,,Webcam scan · 65% Happy,,0.91,0.49
+rec_00184,user_003,2026-11-07 13:03:35,2026-11-07,13:03:35,manual,sad,0.929,negative,Friends & Social,"Bad sleep, low energy",,-0.77,-0.51
+rec_00349,user_005,2026-11-07 15:53:17,2026-11-07,15:53:17,manual,neutral,0.931,neutral,,Quiet day at home,,0.04,0.06
+rec_00097,user_002,2026-11-07 16:49:35,2026-11-07,16:49:35,manual,neutral,0.918,neutral,Other,Classes and revision as usual,,0.04,-0.03
+rec_00096,user_002,2026-11-07 17:24:38,2026-11-07,17:24:38,face,angry,0.804,negative,,Webcam scan · 80% Angry,,-0.82,0.91
+rec_00013,user_001,2026-11-07 17:52:04,2026-11-07,17:52:04,face,disgust,0.603,negative,,Webcam scan · 60% Disgust,,-0.53,0.2
+rec_00350,user_005,2026-11-07 19:40:01,2026-11-07,19:40:01,face,neutral,0.873,neutral,,Webcam scan · 87% Neutral,,-0.07,-0.04
+rec_00259,user_004,2026-11-07 20:32:20,2026-11-07,20:32:20,manual,sad,0.898,negative,Health & Sleep,Felt left out by friends,surprise,-0.7,-0.46
+rec_00262,user_004,2026-11-08 07:44:22,2026-11-08,07:44:22,face,disgust,0.787,negative,,Webcam scan · 79% Disgust,,-0.52,0.31
+rec_00260,user_004,2026-11-08 09:42:15,2026-11-08,09:42:15,text,happy,0.889,positive,,"This exceeded my expectations, I am delighted",,0.92,0.56
+rec_00352,user_005,2026-11-08 12:00:42,2026-11-08,12:00:42,voice,happy,0.845,positive,,Voice tone · pitch 270 Hz · volume 29%,,0.79,0.5
+rec_00186,user_003,2026-11-08 13:55:58,2026-11-08,13:55:58,voice,sad,0.555,negative,,Voice tone · pitch 143 Hz · volume 23%,,-0.66,-0.43
+rec_00015,user_001,2026-11-08 14:07:15,2026-11-08,14:07:15,manual,happy,0.938,positive,Work,Great time with family,disgust,0.78,0.48
+rec_00263,user_004,2026-11-08 14:19:11,2026-11-08,14:19:11,manual,angry,0.885,negative,Other,Frustrating meeting at work,neutral,-0.9,0.79
+rec_00351,user_005,2026-11-08 16:09:23,2026-11-08,16:09:23,text,sad,0.768,negative,,Feeling down and sorrowful for no clear reason,,-0.7,-0.57
+rec_00185,user_003,2026-11-08 19:03:17,2026-11-08,19:03:17,face,sad,0.567,negative,,Webcam scan · 57% Sad,neutral,-0.66,-0.49
+rec_00098,user_002,2026-11-08 21:43:59,2026-11-08,21:43:59,manual,angry,0.863,negative,Exercise,Technical problems all day,,-0.84,0.86
+rec_00014,user_001,2026-11-08 21:59:34,2026-11-08,21:59:34,text,neutral,0.814,neutral,,I am just going through my routine today,,0.02,-0.01
+rec_00261,user_004,2026-11-08 22:24:22,2026-11-08,22:24:22,voice,neutral,0.602,neutral,,Voice tone · pitch 155 Hz · volume 48%,,0.03,0.07
+rec_00099,user_002,2026-11-09 09:22:55,2026-11-09,09:22:55,text,surprise,0.871,positive,,I am amazed and astonished by the news,,0.27,0.88
+rec_00187,user_003,2026-11-09 12:15:35,2026-11-09,12:15:35,manual,sad,0.92,negative,Exercise,"Tough day, needed rest",,-0.7,-0.56
+rec_00266,user_004,2026-11-09 14:20:11,2026-11-09,14:20:11,face,neutral,0.924,neutral,,Webcam scan · 92% Neutral,,-0.02,0.03
+rec_00354,user_005,2026-11-09 16:33:58,2026-11-09,16:33:58,manual,neutral,0.988,neutral,Exercise,Regular routine day,,0.07,0.02
+rec_00264,user_004,2026-11-09 19:20:03,2026-11-09,19:20:03,face,happy,0.935,positive,,Webcam scan · 94% Happy,,0.91,0.61
+rec_00353,user_005,2026-11-09 20:09:47,2026-11-09,20:09:47,voice,neutral,0.562,neutral,,Voice tone · pitch 289 Hz · volume 70%,,-0.04,-0.04
+rec_00265,user_004,2026-11-09 21:23:45,2026-11-09,21:23:45,manual,disgust,0.865,negative,Family,Unhygienic food place,,-0.61,0.27
+rec_00188,user_003,2026-11-09 22:30:48,2026-11-09,22:30:48,voice,neutral,0.661,neutral,,Voice tone · pitch 200 Hz · volume 13%,,-0.04,-0.06
+rec_00017,user_001,2026-11-10 08:42:27,2026-11-10,08:42:27,manual,sad,0.98,negative,Study,Missed home today,disgust,-0.73,-0.44
+rec_00016,user_001,2026-11-10 10:31:13,2026-11-10,10:31:13,text,angry,0.876,negative,,This unfair decision makes me furious,,-0.85,0.84
+rec_00100,user_002,2026-11-10 16:14:54,2026-11-10,16:14:54,text,happy,0.686,positive,,Feeling cheerful and full of energy this morning,,0.9,0.61
+rec_00267,user_004,2026-11-10 17:18:08,2026-11-10,17:18:08,manual,happy,0.955,positive,Work,Lovely weather and a morning walk,,0.82,0.6
+rec_00268,user_004,2026-11-11 09:31:09,2026-11-11,09:31:09,manual,sad,0.902,negative,Study,"Tough day, needed rest",,-0.67,-0.46
+rec_00102,user_002,2026-11-11 11:00:11,2026-11-11,11:00:11,face,neutral,0.718,neutral,,Webcam scan · 72% Neutral,,0.02,-0.08
+rec_00269,user_004,2026-11-11 11:00:16,2026-11-11,11:00:16,text,happy,0.68,positive,,I feel grateful and proud of what I accomplished,,0.78,0.54
+rec_00189,user_003,2026-11-11 12:09:12,2026-11-11,12:09:12,manual,sad,0.975,negative,Exercise,"Bad sleep, low energy",,-0.65,-0.43
+rec_00356,user_005,2026-11-11 14:22:52,2026-11-11,14:22:52,face,neutral,0.752,neutral,,Webcam scan · 75% Neutral,,0.0,-0.06
+rec_00355,user_005,2026-11-11 15:24:41,2026-11-11,15:24:41,face,sad,0.927,negative,,Webcam scan · 93% Sad,fear,-0.72,-0.43
+rec_00190,user_003,2026-11-11 16:31:29,2026-11-11,16:31:29,text,happy,0.613,positive,,Everything feels perfect and beautiful today,,0.91,0.63
+rec_00101,user_002,2026-11-11 16:41:35,2026-11-11,16:41:35,voice,happy,0.799,positive,,Voice tone · pitch 163 Hz · volume 11%,,0.88,0.52
+rec_00103,user_002,2026-11-11 18:13:24,2026-11-11,18:13:24,manual,sad,0.906,negative,,"Tough day, needed rest",,-0.77,-0.57
+rec_00192,user_003,2026-11-12 12:39:40,2026-11-12,12:39:40,face,surprise,0.753,positive,,Webcam scan · 75% Surprise,,0.17,0.91
+rec_00270,user_004,2026-11-12 12:56:24,2026-11-12,12:56:24,manual,sad,0.974,negative,Friends & Social,Argument with a close friend,,-0.77,-0.44
+rec_00191,user_003,2026-11-12 19:04:52,2026-11-12,19:04:52,text,surprise,0.703,positive,,"Wow, that was totally unexpected and amazing",sad,0.17,0.9
+rec_00018,user_001,2026-11-13 10:15:55,2026-11-13,10:15:55,manual,neutral,0.979,neutral,Work,Nothing special happened,,0.07,0.06
+rec_00104,user_002,2026-11-13 10:42:27,2026-11-13,10:42:27,manual,angry,0.891,negative,Weather,Someone broke a promise,,-0.82,0.86
+rec_00105,user_002,2026-11-13 14:19:02,2026-11-13,14:19:02,voice,happy,0.566,positive,,Voice tone · pitch 147 Hz · volume 46%,,0.89,0.59
+rec_00271,user_004,2026-11-13 21:04:21,2026-11-13,21:04:21,manual,happy,0.96,positive,,Lovely weather and a morning walk,,0.82,0.63
+rec_00357,user_005,2026-11-14 09:23:38,2026-11-14,09:23:38,manual,neutral,0.885,neutral,,Quiet day at home,,-0.0,-0.05
+rec_00272,user_004,2026-11-14 13:41:10,2026-11-14,13:41:10,manual,fear,0.858,negative,Friends & Social,Uncertain about the future,,-0.54,0.82
+rec_00106,user_002,2026-11-14 14:27:11,2026-11-14,14:27:11,face,happy,0.647,positive,,Webcam scan · 65% Happy,,0.88,0.53
+rec_00273,user_004,2026-11-14 14:42:18,2026-11-14,14:42:18,manual,happy,0.909,positive,,Lovely weather and a morning walk,,0.83,0.54
+rec_00193,user_003,2026-11-14 22:01:32,2026-11-14,22:01:32,text,neutral,0.848,neutral,,I ate lunch and continued my daily work,,-0.06,-0.06
+rec_00108,user_002,2026-11-15 11:51:39,2026-11-15,11:51:39,text,angry,0.684,negative,,Fury is rising because nobody listens to me,,-0.89,0.86
+rec_00019,user_001,2026-11-15 12:03:10,2026-11-15,12:03:10,voice,sad,0.63,negative,,Voice tone · pitch 295 Hz · volume 66%,,-0.67,-0.46
+rec_00107,user_002,2026-11-15 13:29:58,2026-11-15,13:29:58,manual,happy,0.914,positive,,Good news from a friend,,0.79,0.47
+rec_00274,user_004,2026-11-15 15:12:06,2026-11-15,15:12:06,manual,happy,0.894,positive,Study,Accomplished my study goal today,,0.83,0.55
+rec_00275,user_004,2026-11-15 16:05:41,2026-11-15,16:05:41,manual,fear,0.983,negative,Work,Uncertain about the future,,-0.56,0.71
+rec_00195,user_003,2026-11-16 08:24:24,2026-11-16,08:24:24,manual,fear,0.851,negative,Weather,Worried about exam results,,-0.58,0.83
+rec_00358,user_005,2026-11-16 08:36:37,2026-11-16,08:36:37,face,happy,0.566,positive,,Webcam scan · 57% Happy,,0.78,0.51
+rec_00194,user_003,2026-11-16 10:25:05,2026-11-16,10:25:05,manual,sad,0.935,negative,Study,Felt left out by friends,,-0.64,-0.46
+rec_00109,user_002,2026-11-16 11:21:14,2026-11-16,11:21:14,manual,sad,0.927,negative,Friends & Social,Missed home today,,-0.72,-0.46
+rec_00021,user_001,2026-11-16 14:03:32,2026-11-16,14:03:32,manual,happy,0.939,positive,Friends & Social,Great time with family,,0.78,0.48
+rec_00020,user_001,2026-11-16 14:12:18,2026-11-16,14:12:18,manual,happy,0.96,positive,,Accomplished my study goal today,neutral,0.85,0.62
+rec_00196,user_003,2026-11-16 22:57:33,2026-11-16,22:57:33,manual,neutral,0.985,neutral,Work,Nothing special happened,,0.03,-0.04
+rec_00023,user_001,2026-11-17 07:39:36,2026-11-17,07:39:36,manual,disgust,0.882,negative,Exercise,Unhygienic food place,,-0.54,0.23
+rec_00112,user_002,2026-11-17 08:28:40,2026-11-17,08:28:40,manual,sad,0.858,negative,Other,Argument with a close friend,,-0.77,-0.45
+rec_00197,user_003,2026-11-17 09:54:20,2026-11-17,09:54:20,manual,happy,0.872,positive,,Good news from a friend,,0.86,0.56
+rec_00110,user_002,2026-11-17 10:09:16,2026-11-17,10:09:16,face,happy,0.869,positive,,Webcam scan · 87% Happy,,0.8,0.59
+rec_00022,user_001,2026-11-17 11:16:13,2026-11-17,11:16:13,manual,surprise,0.89,positive,Health & Sleep,A friend visited suddenly,,0.32,0.97
+rec_00111,user_002,2026-11-17 14:48:36,2026-11-17,14:48:36,manual,neutral,0.989,neutral,Exercise,Nothing special happened,,0.02,-0.06
+rec_00198,user_003,2026-11-17 19:43:57,2026-11-17,19:43:57,manual,fear,0.961,negative,Exercise,Big presentation tomorrow,surprise,-0.59,0.68
+rec_00276,user_004,2026-11-18 08:22:51,2026-11-18,08:22:51,voice,fear,0.727,negative,,Voice tone · pitch 236 Hz · volume 15%,,-0.5,0.74
+rec_00200,user_003,2026-11-18 08:39:18,2026-11-18,08:39:18,text,neutral,0.58,neutral,,"Routine day today, mostly normal activities",,0.05,-0.06
+rec_00360,user_005,2026-11-18 13:14:53,2026-11-18,13:14:53,manual,sad,0.937,negative,Health & Sleep,Felt left out by friends,,-0.67,-0.43
+rec_00277,user_004,2026-11-18 14:55:59,2026-11-18,14:55:59,text,angry,0.726,negative,,"I hate being treated this way, it is infuriating",,-0.79,0.78
+rec_00359,user_005,2026-11-18 15:01:56,2026-11-18,15:01:56,text,neutral,0.655,neutral,,It is a regular working day like any other,,0.02,-0.0
+rec_00199,user_003,2026-11-18 15:49:20,2026-11-18,15:49:20,manual,happy,0.999,positive,Weather,Good news from a friend,,0.88,0.58
+rec_00201,user_003,2026-11-19 08:19:28,2026-11-19,08:19:28,manual,sad,0.87,negative,Weather,Felt left out by friends,,-0.77,-0.49
+rec_00025,user_001,2026-11-19 09:35:09,2026-11-19,09:35:09,face,happy,0.851,positive,,Webcam scan · 85% Happy,,0.87,0.51
+rec_00361,user_005,2026-11-19 12:08:06,2026-11-19,12:08:06,face,happy,0.932,positive,,Webcam scan · 93% Happy,,0.9,0.57
+rec_00279,user_004,2026-11-19 13:43:27,2026-11-19,13:43:27,text,happy,0.605,positive,,Feeling cheerful and full of energy this morning,,0.89,0.6
+rec_00278,user_004,2026-11-19 15:39:09,2026-11-19,15:39:09,text,happy,0.614,positive,,"Today made me smile so much, I love this feeling",,0.9,0.49
+rec_00024,user_001,2026-11-19 15:51:41,2026-11-19,15:51:41,text,angry,0.755,negative,,I am annoyed and irritated by constant delays,,-0.91,0.79
+rec_00115,user_002,2026-11-19 16:02:15,2026-11-19,16:02:15,voice,neutral,0.707,neutral,,Voice tone · pitch 251 Hz · volume 28%,,0.07,-0.02
+rec_00114,user_002,2026-11-19 16:20:38,2026-11-19,16:20:38,manual,angry,0.859,negative,,Stuck in traffic for an hour,,-0.77,0.78
+rec_00113,user_002,2026-11-19 16:32:24,2026-11-19,16:32:24,face,angry,0.883,negative,,Webcam scan · 88% Angry,,-0.86,0.9
+rec_00116,user_002,2026-11-20 08:40:41,2026-11-20,08:40:41,manual,sad,0.934,negative,Family,"Bad sleep, low energy",,-0.69,-0.56
+rec_00203,user_003,2026-11-20 09:19:17,2026-11-20,09:19:17,manual,angry,0.915,negative,Study,Technical problems all day,,-0.78,0.89
+rec_00028,user_001,2026-11-20 09:19:23,2026-11-20,09:19:23,text,neutral,0.868,neutral,,"Average day, no strong feelings either way",,-0.04,-0.06
+rec_00117,user_002,2026-11-20 11:41:44,2026-11-20,11:41:44,manual,surprise,0.956,positive,Weather,Unexpected day off,,0.22,0.84
+rec_00027,user_001,2026-11-20 15:07:04,2026-11-20,15:07:04,text,disgust,0.605,negative,,The dirty place revolted me completely,,-0.59,0.19
+rec_00202,user_003,2026-11-20 19:00:18,2026-11-20,19:00:18,text,sad,0.818,negative,,I am depressed and nothing seems to cheer me up,,-0.75,-0.52
+rec_00026,user_001,2026-11-20 19:05:40,2026-11-20,19:05:40,manual,sad,0.851,negative,Health & Sleep,Felt left out by friends,,-0.71,-0.47
+rec_00031,user_001,2026-11-21 08:30:14,2026-11-21,08:30:14,voice,happy,0.655,positive,,Voice tone · pitch 305 Hz · volume 37%,,0.88,0.53
+rec_00030,user_001,2026-11-21 11:59:26,2026-11-21,11:59:26,text,neutral,0.85,neutral,,A typical day with classes and homework,,0.03,-0.02
+rec_00029,user_001,2026-11-21 12:39:47,2026-11-21,12:39:47,voice,happy,0.809,positive,,Voice tone · pitch 299 Hz · volume 30%,,0.77,0.59
+rec_00204,user_003,2026-11-21 13:08:19,2026-11-21,13:08:19,manual,happy,0.976,positive,,Good news from a friend,,0.82,0.6
+rec_00363,user_005,2026-11-21 14:23:55,2026-11-21,14:23:55,face,happy,0.646,positive,,Webcam scan · 65% Happy,,0.9,0.53
+rec_00281,user_004,2026-11-21 15:06:59,2026-11-21,15:06:59,text,happy,0.841,positive,,Pure joy — my hard work finally paid off,,0.81,0.57
+rec_00120,user_002,2026-11-21 15:09:10,2026-11-21,15:09:10,text,happy,0.781,positive,,"Today made me smile so much, I love this feeling",,0.78,0.53
+rec_00280,user_004,2026-11-21 19:33:29,2026-11-21,19:33:29,manual,neutral,0.955,neutral,Weather,Nothing special happened,,-0.06,0.01
+rec_00205,user_003,2026-11-21 19:38:08,2026-11-21,19:38:08,face,sad,0.842,negative,,Webcam scan · 84% Sad,,-0.75,-0.52
+rec_00362,user_005,2026-11-21 20:34:32,2026-11-21,20:34:32,manual,neutral,0.949,neutral,Work,Nothing special happened,,0.04,0.02
+rec_00119,user_002,2026-11-21 21:31:12,2026-11-21,21:31:12,manual,happy,0.862,positive,Work,Accomplished my study goal today,,0.91,0.57
+rec_00118,user_002,2026-11-21 22:58:33,2026-11-21,22:58:33,text,happy,0.738,positive,,"I am so happy today, everything went wonderfully well",,0.8,0.5
+rec_00282,user_004,2026-11-22 09:25:09,2026-11-22,09:25:09,text,fear,0.699,negative,,"Uneasy feeling, something bad might happen",,-0.58,0.71
+rec_00365,user_005,2026-11-22 10:00:45,2026-11-22,10:00:45,manual,neutral,0.928,neutral,Friends & Social,Nothing special happened,,-0.03,-0.02
+rec_00122,user_002,2026-11-22 13:49:18,2026-11-22,13:49:18,face,neutral,0.726,neutral,,Webcam scan · 73% Neutral,,-0.05,0.02
+rec_00207,user_003,2026-11-22 15:46:29,2026-11-22,15:46:29,manual,disgust,0.97,negative,,Dirty surroundings annoyed me,,-0.61,0.25
+rec_00121,user_002,2026-11-22 15:48:47,2026-11-22,15:48:47,manual,neutral,0.886,neutral,,Completed daily tasks,,0.03,0.01
+rec_00206,user_003,2026-11-22 16:36:50,2026-11-22,16:36:50,manual,happy,0.972,positive,Friends & Social,Good news from a friend,,0.86,0.58
+rec_00364,user_005,2026-11-22 18:44:36,2026-11-22,18:44:36,manual,happy,0.922,positive,,Great time with family,,0.87,0.56
+rec_00123,user_002,2026-11-22 20:03:41,2026-11-22,20:03:41,manual,angry,0.99,negative,,Someone broke a promise,,-0.81,0.81
+rec_00124,user_002,2026-11-22 20:09:53,2026-11-22,20:09:53,voice,sad,0.617,negative,,Voice tone · pitch 210 Hz · volume 52%,,-0.71,-0.52
+rec_00125,user_002,2026-11-23 08:14:01,2026-11-23,08:14:01,manual,sad,0.957,negative,,"Tough day, needed rest",,-0.73,-0.45
+rec_00284,user_004,2026-11-23 11:47:28,2026-11-23,11:47:28,manual,neutral,0.959,neutral,Friends & Social,Nothing special happened,,0.07,-0.01
+rec_00285,user_004,2026-11-23 14:33:55,2026-11-23,14:33:55,manual,sad,0.969,negative,Weather,Missed home today,,-0.64,-0.44
+rec_00208,user_003,2026-11-23 16:45:27,2026-11-23,16:45:27,manual,neutral,0.999,neutral,Weather,Completed daily tasks,,0.05,-0.02
+rec_00283,user_004,2026-11-23 20:01:21,2026-11-23,20:01:21,manual,neutral,0.892,neutral,,Completed daily tasks,,0.08,-0.04
+rec_00032,user_001,2026-11-24 14:43:53,2026-11-24,14:43:53,voice,angry,0.585,negative,,Voice tone · pitch 161 Hz · volume 30%,,-0.77,0.78
+rec_00209,user_003,2026-11-24 16:05:06,2026-11-24,16:05:06,text,neutral,0.681,neutral,,I went to my classes and came back home,,0.02,0.02
+rec_00126,user_002,2026-11-24 17:28:39,2026-11-24,17:28:39,manual,happy,0.888,positive,Weather,Great time with family,,0.82,0.52
+rec_00366,user_005,2026-11-24 19:27:36,2026-11-24,19:27:36,manual,sad,0.952,negative,Other,Felt left out by friends,,-0.69,-0.5
+rec_00210,user_003,2026-11-24 21:21:50,2026-11-24,21:21:50,manual,sad,0.889,negative,,Argument with a close friend,,-0.67,-0.54
+rec_00368,user_005,2026-11-25 10:25:50,2026-11-25,10:25:50,face,sad,0.843,negative,,Webcam scan · 84% Sad,,-0.75,-0.43
+rec_00211,user_003,2026-11-25 17:44:32,2026-11-25,17:44:32,voice,happy,0.695,positive,,Voice tone · pitch 170 Hz · volume 61%,,0.78,0.6
+rec_00367,user_005,2026-11-25 18:25:47,2026-11-25,18:25:47,text,happy,0.594,positive,,"Wonderful surprise, I could not be happier",,0.88,0.5
+rec_00033,user_001,2026-11-25 18:27:38,2026-11-25,18:27:38,manual,disgust,0.985,negative,Weather,Saw litter everywhere,surprise,-0.57,0.32
+rec_00287,user_004,2026-11-26 07:23:31,2026-11-26,07:23:31,manual,fear,0.981,negative,Exercise,Deadline pressure building,,-0.49,0.79
+rec_00286,user_004,2026-11-26 10:29:03,2026-11-26,10:29:03,text,neutral,0.651,neutral,,"Normal day, meetings and regular tasks",,0.02,-0.06
+rec_00212,user_003,2026-11-26 11:50:13,2026-11-26,11:50:13,manual,angry,0.865,negative,Health & Sleep,Technical problems all day,disgust,-0.91,0.91
+rec_00127,user_002,2026-11-26 13:07:53,2026-11-26,13:07:53,face,neutral,0.557,neutral,,Webcam scan · 56% Neutral,,-0.04,-0.06
+rec_00128,user_002,2026-11-26 13:39:22,2026-11-26,13:39:22,manual,happy,0.95,positive,Exercise,Accomplished my study goal today,neutral,0.86,0.6
+rec_00034,user_001,2026-11-26 13:42:58,2026-11-26,13:42:58,manual,sad,0.977,negative,Weather,"Tough day, needed rest",,-0.67,-0.49
+rec_00288,user_004,2026-11-26 17:18:01,2026-11-26,17:18:01,manual,sad,0.936,negative,,Felt left out by friends,,-0.67,-0.54
+rec_00213,user_003,2026-11-27 09:47:15,2026-11-27,09:47:15,face,angry,0.689,negative,,Webcam scan · 69% Angry,,-0.86,0.9
+rec_00214,user_003,2026-11-27 16:11:40,2026-11-27,16:11:40,manual,surprise,0.961,positive,Weather,A friend visited suddenly,,0.28,0.85
+rec_00289,user_004,2026-11-27 18:49:43,2026-11-27,18:49:43,voice,happy,0.744,positive,,Voice tone · pitch 248 Hz · volume 9%,,0.87,0.62
+rec_00129,user_002,2026-11-27 20:02:40,2026-11-27,20:02:40,manual,sad,0.962,negative,,"Tough day, needed rest",,-0.66,-0.48
+rec_00215,user_003,2026-11-28 08:06:51,2026-11-28,08:06:51,manual,neutral,0.899,neutral,Other,Completed daily tasks,,0.02,0.02
+rec_00131,user_002,2026-11-28 09:45:49,2026-11-28,09:45:49,manual,disgust,0.88,negative,,Saw litter everywhere,,-0.63,0.23
+rec_00290,user_004,2026-11-28 10:57:24,2026-11-28,10:57:24,face,neutral,0.642,neutral,,Webcam scan · 64% Neutral,,0.0,0.02
+rec_00130,user_002,2026-11-28 11:02:22,2026-11-28,11:02:22,text,fear,0.615,negative,,I feel insecure and frightened about changes,,-0.55,0.7
+rec_00217,user_003,2026-11-28 11:15:19,2026-11-28,11:15:19,manual,happy,0.871,positive,Family,Good news from a friend,,0.84,0.55
+rec_00291,user_004,2026-11-28 15:00:32,2026-11-28,15:00:32,voice,disgust,0.802,negative,,Voice tone · pitch 238 Hz · volume 44%,,-0.66,0.18
+rec_00216,user_003,2026-11-28 15:37:07,2026-11-28,15:37:07,text,sad,0.778,negative,,Feeling down and sorrowful for no clear reason,,-0.69,-0.47
+rec_00035,user_001,2026-11-28 18:11:39,2026-11-28,18:11:39,manual,fear,0.975,negative,Weather,Uncertain about the future,,-0.53,0.72
+rec_00369,user_005,2026-11-29 08:14:23,2026-11-29,08:14:23,manual,happy,0.908,positive,Health & Sleep,Good news from a friend,,0.87,0.62
+rec_00220,user_003,2026-11-29 08:14:34,2026-11-29,08:14:34,text,happy,0.759,positive,,Everything feels perfect and beautiful today,,0.79,0.49
+rec_00132,user_002,2026-11-29 08:41:12,2026-11-29,08:41:12,text,happy,0.568,positive,,I am thrilled about my project presentation,,0.9,0.54
+rec_00219,user_003,2026-11-29 12:35:32,2026-11-29,12:35:32,manual,surprise,0.924,positive,Study,Sudden change of plans,,0.3,0.86
+rec_00036,user_001,2026-11-29 14:50:57,2026-11-29,14:50:57,text,disgust,0.794,negative,,"Revolting sight, I cannot stand looking at it",,-0.58,0.22
+rec_00292,user_004,2026-11-29 19:16:41,2026-11-29,19:16:41,text,neutral,0.661,neutral,,"Routine day today, mostly normal activities",,-0.04,-0.07
+rec_00037,user_001,2026-11-29 19:48:15,2026-11-29,19:48:15,manual,surprise,0.88,positive,Other,Unexpected day off,,0.29,0.89
+rec_00293,user_004,2026-11-29 19:51:38,2026-11-29,19:51:38,manual,sad,0.871,negative,Health & Sleep,Missed home today,,-0.71,-0.52
+rec_00218,user_003,2026-11-29 20:11:35,2026-11-29,20:11:35,manual,happy,0.878,positive,Exercise,Good news from a friend,,0.85,0.5
+rec_00222,user_003,2026-11-30 11:02:28,2026-11-30,11:02:28,text,happy,0.582,positive,,I feel grateful and proud of what I accomplished,,0.81,0.6
+rec_00221,user_003,2026-11-30 12:52:48,2026-11-30,12:52:48,text,happy,0.752,positive,,"Great results, I am really pleased and proud",,0.9,0.59
+rec_00370,user_005,2026-11-30 13:12:54,2026-11-30,13:12:54,text,surprise,0.656,positive,,I am amazed and astonished by the news,,0.25,0.93
+rec_00039,user_001,2026-11-30 13:35:15,2026-11-30,13:35:15,manual,neutral,0.87,neutral,Exercise,Completed daily tasks,,0.06,0.02
+rec_00223,user_003,2026-11-30 15:22:55,2026-11-30,15:22:55,face,neutral,0.62,neutral,,Webcam scan · 62% Neutral,,-0.05,-0.05
+rec_00371,user_005,2026-11-30 16:43:02,2026-11-30,16:43:02,text,sad,0.911,negative,,I miss home and I keep crying,,-0.66,-0.52
+rec_00038,user_001,2026-11-30 17:24:31,2026-11-30,17:24:31,manual,sad,0.953,negative,,Missed home today,,-0.65,-0.47
+rec_00133,user_002,2026-11-30 21:21:11,2026-11-30,21:21:11,face,angry,0.938,negative,,Webcam scan · 94% Angry,,-0.8,0.89
+rec_00294,user_004,2026-12-01 09:46:45,2026-12-01,09:46:45,face,happy,0.88,positive,,Webcam scan · 88% Happy,,0.88,0.55
+rec_00372,user_005,2026-12-01 14:47:45,2026-12-01,14:47:45,manual,happy,0.893,positive,,Lovely weather and a morning walk,,0.92,0.51
+rec_00373,user_005,2026-12-01 15:12:29,2026-12-01,15:12:29,face,neutral,0.66,neutral,,Webcam scan · 66% Neutral,,-0.06,-0.07
+rec_00041,user_001,2026-12-01 18:31:40,2026-12-01,18:31:40,manual,happy,0.957,positive,Exercise,Great time with family,,0.78,0.49
+rec_00040,user_001,2026-12-01 19:35:28,2026-12-01,19:35:28,text,neutral,0.726,neutral,,A typical day with classes and homework,,0.05,-0.04
+rec_00295,user_004,2026-12-01 19:53:42,2026-12-01,19:53:42,manual,neutral,0.865,neutral,,Classes and revision as usual,,0.01,0.07
+rec_00297,user_004,2026-12-02 09:03:55,2026-12-02,09:03:55,face,surprise,0.811,positive,,Webcam scan · 81% Surprise,,0.2,0.84
+rec_00042,user_001,2026-12-02 10:26:26,2026-12-02,10:26:26,face,sad,0.576,negative,,Webcam scan · 58% Sad,,-0.72,-0.46
+rec_00134,user_002,2026-12-02 14:20:06,2026-12-02,14:20:06,text,happy,0.663,positive,,"Great results, I am really pleased and proud",,0.84,0.54
+rec_00224,user_003,2026-12-02 14:20:45,2026-12-02,14:20:45,face,happy,0.95,positive,,Webcam scan · 95% Happy,,0.91,0.6
+rec_00296,user_004,2026-12-02 16:14:22,2026-12-02,16:14:22,text,happy,0.706,positive,,I am thrilled about my project presentation,,0.86,0.54
+rec_00298,user_004,2026-12-02 17:33:19,2026-12-02,17:33:19,text,sad,0.606,negative,,"A sad day, I have no energy and feel low",,-0.62,-0.44
+rec_00135,user_002,2026-12-02 17:58:22,2026-12-02,17:58:22,manual,fear,0.946,negative,Weather,Big presentation tomorrow,,-0.5,0.78
+rec_00374,user_005,2026-12-02 18:16:56,2026-12-02,18:16:56,text,angry,0.643,negative,,I am angry about the broken promises,,-0.84,0.89
+rec_00375,user_005,2026-12-02 18:49:29,2026-12-02,18:49:29,text,surprise,0.869,positive,,"Incredible surprise, my heart is racing with wonder",,0.18,0.92
+rec_00136,user_002,2026-12-02 21:09:54,2026-12-02,21:09:54,text,fear,0.563,negative,,"Panic is rising, I feel terrified",,-0.53,0.73
+rec_00376,user_005,2026-12-02 22:43:44,2026-12-02,22:43:44,manual,happy,0.993,positive,Health & Sleep,Lovely weather and a morning walk,,0.78,0.58
+rec_00137,user_002,2026-12-03 09:28:23,2026-12-03,09:28:23,text,sad,0.762,negative,,I lost something important and I am grieving,,-0.68,-0.54
+rec_00299,user_004,2026-12-03 19:11:49,2026-12-03,19:11:49,manual,happy,0.998,positive,Work,Finished a difficult task,,0.8,0.59
+rec_00377,user_005,2026-12-03 20:30:20,2026-12-03,20:30:20,text,sad,0.65,negative,,"A sad day, I have no energy and feel low",,-0.75,-0.46
+rec_00043,user_001,2026-12-03 20:36:24,2026-12-03,20:36:24,voice,angry,0.64,negative,,Voice tone · pitch 194 Hz · volume 61%,,-0.81,0.9
+rec_00225,user_003,2026-12-04 08:17:55,2026-12-04,08:17:55,text,surprise,0.599,positive,,I am startled by how fast this happened,,0.3,0.94
+rec_00378,user_005,2026-12-04 10:15:53,2026-12-04,10:15:53,manual,fear,0.866,negative,Other,Big presentation tomorrow,,-0.51,0.76
+rec_00044,user_001,2026-12-04 10:31:01,2026-12-04,10:31:01,text,sad,0.845,negative,,I feel unhappy and alone in this difficult time,,-0.63,-0.42
+rec_00300,user_004,2026-12-04 18:49:05,2026-12-04,18:49:05,manual,happy,0.914,positive,,Good news from a friend,,0.78,0.5
+rec_00301,user_004,2026-12-05 11:53:33,2026-12-05,11:53:33,text,happy,0.782,positive,,"Wonderful surprise, I could not be happier",,0.91,0.52
+rec_00138,user_002,2026-12-05 12:35:07,2026-12-05,12:35:07,manual,happy,0.917,positive,Other,Lovely weather and a morning walk,,0.79,0.48
+rec_00226,user_003,2026-12-05 15:17:40,2026-12-05,15:17:40,face,sad,0.816,negative,,Webcam scan · 82% Sad,,-0.77,-0.5
+rec_00045,user_001,2026-12-05 15:42:01,2026-12-05,15:42:01,manual,happy,0.98,positive,Weather,Great time with family,,0.84,0.52
+rec_00047,user_001,2026-12-05 18:41:02,2026-12-05,18:41:02,voice,neutral,0.61,neutral,,Voice tone · pitch 100 Hz · volume 27%,,-0.0,-0.06
+rec_00046,user_001,2026-12-05 20:17:48,2026-12-05,20:17:48,manual,disgust,0.975,negative,Work,Bad smell near the hostel,,-0.62,0.27
+rec_00048,user_001,2026-12-06 10:23:10,2026-12-06,10:23:10,voice,fear,0.766,negative,,Voice tone · pitch 294 Hz · volume 28%,,-0.61,0.67
+rec_00380,user_005,2026-12-06 13:34:02,2026-12-06,13:34:02,manual,angry,0.953,negative,Study,Frustrating meeting at work,,-0.86,0.88
+rec_00379,user_005,2026-12-06 14:56:57,2026-12-06,14:56:57,manual,fear,0.877,negative,Friends & Social,Deadline pressure building,,-0.61,0.75
+rec_00141,user_002,2026-12-07 07:35:36,2026-12-07,07:35:36,text,sad,0.754,negative,,I miss home and I keep crying,surprise,-0.62,-0.46
+rec_00302,user_004,2026-12-07 08:02:19,2026-12-07,08:02:19,face,disgust,0.769,negative,,Webcam scan · 77% Disgust,,-0.61,0.28
+rec_00142,user_002,2026-12-07 14:49:26,2026-12-07,14:49:26,manual,neutral,0.996,neutral,Exercise,Regular routine day,,0.05,0.01
+rec_00050,user_001,2026-12-07 17:51:07,2026-12-07,17:51:07,face,neutral,0.567,neutral,,Webcam scan · 57% Neutral,,0.03,-0.07
+rec_00139,user_002,2026-12-07 19:54:20,2026-12-07,19:54:20,text,surprise,0.753,positive,,Astonishing news came out of nowhere,,0.31,0.93
+rec_00140,user_002,2026-12-07 20:40:11,2026-12-07,20:40:11,face,neutral,0.601,neutral,,Webcam scan · 60% Neutral,,-0.06,0.05
+rec_00227,user_003,2026-12-07 21:20:37,2026-12-07,21:20:37,text,happy,0.821,positive,,Happiness is spending time with people I love,,0.88,0.61
+rec_00049,user_001,2026-12-07 21:25:45,2026-12-07,21:25:45,face,happy,0.899,positive,,Webcam scan · 90% Happy,,0.88,0.52
+rec_00143,user_002,2026-12-08 09:32:58,2026-12-08,09:32:58,text,neutral,0.742,neutral,,Mood is stable and everything is fine,,-0.03,0.03
+rec_00144,user_002,2026-12-08 11:33:57,2026-12-08,11:33:57,manual,happy,0.879,positive,Health & Sleep,Lovely weather and a morning walk,,0.78,0.57
+rec_00051,user_001,2026-12-08 13:31:06,2026-12-08,13:31:06,manual,sad,0.984,negative,,"Bad sleep, low energy",,-0.66,-0.43
+rec_00228,user_003,2026-12-08 22:52:13,2026-12-08,22:52:13,manual,angry,0.893,negative,Other,Someone broke a promise,,-0.79,0.89
+rec_00145,user_002,2026-12-09 09:39:46,2026-12-09,09:39:46,manual,neutral,0.989,neutral,,Regular routine day,happy,0.07,0.04
+rec_00146,user_002,2026-12-09 10:13:49,2026-12-09,10:13:49,face,fear,0.563,negative,,Webcam scan · 56% Fear,,-0.54,0.77
+rec_00381,user_005,2026-12-09 15:16:11,2026-12-09,15:16:11,manual,fear,0.921,negative,Family,Deadline pressure building,,-0.6,0.78
+rec_00303,user_004,2026-12-09 18:10:58,2026-12-09,18:10:58,manual,neutral,0.884,neutral,Work,Classes and revision as usual,,-0.05,-0.02
+rec_00229,user_003,2026-12-10 07:59:54,2026-12-10,07:59:54,face,happy,0.967,positive,,Webcam scan · 97% Happy,,0.93,0.62
+rec_00231,user_003,2026-12-10 09:25:40,2026-12-10,09:25:40,text,sad,0.637,negative,,I miss home and I keep crying,,-0.78,-0.5
+rec_00382,user_005,2026-12-10 10:11:36,2026-12-10,10:11:36,face,happy,0.646,positive,,Webcam scan · 65% Happy,,0.81,0.51
+rec_00053,user_001,2026-12-10 12:01:31,2026-12-10,12:01:31,manual,neutral,0.882,neutral,Health & Sleep,Quiet day at home,,0.0,-0.05
+rec_00383,user_005,2026-12-10 13:24:12,2026-12-10,13:24:12,voice,happy,0.595,positive,,Voice tone · pitch 301 Hz · volume 9%,,0.85,0.63
+rec_00052,user_001,2026-12-10 13:27:52,2026-12-10,13:27:52,manual,neutral,0.978,neutral,Other,Regular routine day,,-0.01,0.02
+rec_00147,user_002,2026-12-10 19:25:19,2026-12-10,19:25:19,text,angry,0.608,negative,,Fury is rising because nobody listens to me,,-0.9,0.87
+rec_00384,user_005,2026-12-10 19:33:34,2026-12-10,19:33:34,text,neutral,0.661,neutral,,I went to my classes and came back home,,0.03,-0.07
+rec_00304,user_004,2026-12-10 20:16:49,2026-12-10,20:16:49,manual,angry,0.999,negative,Work,Stuck in traffic for an hour,happy,-0.86,0.83
+rec_00230,user_003,2026-12-10 20:19:10,2026-12-10,20:19:10,text,neutral,0.585,neutral,,"Average day, no strong feelings either way",,-0.02,0.06
+rec_00149,user_002,2026-12-11 09:18:24,2026-12-11,09:18:24,manual,neutral,0.994,neutral,,Classes and revision as usual,,0.04,-0.05
+rec_00305,user_004,2026-12-11 09:44:43,2026-12-11,09:44:43,manual,surprise,0.949,positive,Family,Found lost notes I needed,,0.31,0.9
+rec_00385,user_005,2026-12-11 16:28:47,2026-12-11,16:28:47,manual,sad,0.934,negative,Weather,"Tough day, needed rest",,-0.64,-0.43
+rec_00148,user_002,2026-12-11 17:55:22,2026-12-11,17:55:22,manual,disgust,0.906,negative,Friends & Social,Rude behaviour witnessed,,-0.64,0.21
+rec_00054,user_001,2026-12-12 10:30:41,2026-12-12,10:30:41,manual,neutral,0.853,neutral,Friends & Social,Quiet day at home,,0.01,-0.0
+rec_00055,user_001,2026-12-12 14:27:47,2026-12-12,14:27:47,manual,fear,0.918,negative,Study,Uncertain about the future,,-0.58,0.79
+rec_00306,user_004,2026-12-12 18:31:12,2026-12-12,18:31:12,text,fear,0.858,negative,,Anxiety is making my heart race constantly,,-0.56,0.7
+rec_00056,user_001,2026-12-13 09:47:30,2026-12-13,09:47:30,face,happy,0.869,positive,,Webcam scan · 87% Happy,,0.93,0.6
+rec_00386,user_005,2026-12-13 09:49:18,2026-12-13,09:49:18,text,sad,0.73,negative,,This sadness is overwhelming and exhausting,,-0.72,-0.53
+rec_00057,user_001,2026-12-13 11:23:11,2026-12-13,11:23:11,text,sad,0.597,negative,,"Horrible experience, I am disappointed and upset",,-0.69,-0.47
+rec_00309,user_004,2026-12-13 11:51:43,2026-12-13,11:51:43,text,sad,0.585,negative,,"Horrible experience, I am disappointed and upset",angry,-0.67,-0.55
+rec_00308,user_004,2026-12-13 14:46:46,2026-12-13,14:46:46,manual,happy,0.885,positive,Work,Finished a difficult task,,0.8,0.48
+rec_00387,user_005,2026-12-13 16:09:55,2026-12-13,16:09:55,text,happy,0.675,positive,,"I feel calm, happy and satisfied with life today",,0.78,0.5
+rec_00307,user_004,2026-12-13 17:30:21,2026-12-13,17:30:21,manual,happy,0.863,positive,,Accomplished my study goal today,,0.79,0.48
+rec_00232,user_003,2026-12-13 17:52:07,2026-12-13,17:52:07,manual,disgust,0.87,negative,Study,Dirty surroundings annoyed me,,-0.66,0.22
+rec_00150,user_002,2026-12-13 20:31:01,2026-12-13,20:31:01,manual,happy,0.919,positive,Exercise,Great time with family,fear,0.85,0.61
+rec_00151,user_002,2026-12-14 14:54:06,2026-12-14,14:54:06,text,sad,0.819,negative,,"Lonely evening, I wish someone was here",,-0.72,-0.49
+rec_00310,user_004,2026-12-14 16:56:46,2026-12-14,16:56:46,text,happy,0.618,positive,,"I feel calm, happy and satisfied with life today",,0.84,0.6
+rec_00233,user_003,2026-12-14 18:48:55,2026-12-14,18:48:55,voice,happy,0.593,positive,,Voice tone · pitch 230 Hz · volume 9%,,0.8,0.53
+rec_00388,user_005,2026-12-15 10:41:25,2026-12-15,10:41:25,manual,happy,0.979,positive,,Finished a difficult task,,0.84,0.5
+rec_00311,user_004,2026-12-15 13:56:51,2026-12-15,13:56:51,manual,happy,0.959,positive,Other,Great time with family,,0.88,0.5
+rec_00058,user_001,2026-12-15 20:36:18,2026-12-15,20:36:18,manual,angry,0.878,negative,Other,Stuck in traffic for an hour,,-0.92,0.85
+rec_00312,user_004,2026-12-16 07:43:56,2026-12-16,07:43:56,voice,neutral,0.589,neutral,,Voice tone · pitch 219 Hz · volume 22%,,-0.01,-0.07
+rec_00059,user_001,2026-12-16 09:51:36,2026-12-16,09:51:36,manual,disgust,0.887,negative,,Rude behaviour witnessed,,-0.55,0.21
+rec_00389,user_005,2026-12-16 10:16:47,2026-12-16,10:16:47,manual,neutral,0.875,neutral,Other,Regular routine day,,-0.08,-0.02
+rec_00235,user_003,2026-12-16 11:08:15,2026-12-16,11:08:15,manual,happy,0.933,positive,,Lovely weather and a morning walk,,0.92,0.47
+rec_00060,user_001,2026-12-16 14:28:58,2026-12-16,14:28:58,text,angry,0.916,negative,,Constant interruptions are really annoying me,,-0.92,0.92
+rec_00152,user_002,2026-12-16 14:48:35,2026-12-16,14:48:35,voice,happy,0.754,positive,,Voice tone · pitch 125 Hz · volume 24%,,0.83,0.6
+rec_00234,user_003,2026-12-16 16:28:55,2026-12-16,16:28:55,text,happy,0.602,positive,,I feel grateful and proud of what I accomplished,,0.83,0.62
+rec_00236,user_003,2026-12-16 19:56:19,2026-12-16,19:56:19,face,happy,0.629,positive,,Webcam scan · 63% Happy,,0.87,0.6
+rec_00390,user_005,2026-12-17 10:09:05,2026-12-17,10:09:05,text,surprise,0.664,positive,,"Wow, that was totally unexpected and amazing",,0.24,0.84
+rec_00237,user_003,2026-12-17 12:15:31,2026-12-17,12:15:31,manual,surprise,0.983,positive,,Unexpected day off,,0.19,0.96
+rec_00154,user_002,2026-12-17 13:38:57,2026-12-17,13:38:57,manual,angry,0.942,negative,Health & Sleep,Frustrating meeting at work,,-0.85,0.85
+rec_00155,user_002,2026-12-17 14:36:19,2026-12-17,14:36:19,manual,angry,0.9,negative,,Stuck in traffic for an hour,,-0.8,0.89
+rec_00153,user_002,2026-12-17 18:12:38,2026-12-17,18:12:38,face,angry,0.569,negative,,Webcam scan · 57% Angry,,-0.88,0.85
+rec_00313,user_004,2026-12-17 19:33:49,2026-12-17,19:33:49,text,neutral,0.633,neutral,,I spent the day studying and revising notes,,0.03,0.02
+rec_00062,user_001,2026-12-18 08:18:45,2026-12-18,08:18:45,text,happy,0.576,positive,,"Wonderful surprise, I could not be happier",,0.9,0.57
+rec_00391,user_005,2026-12-18 08:22:55,2026-12-18,08:22:55,text,neutral,0.723,neutral,,A typical day with classes and homework,,-0.06,0.07
+rec_00315,user_004,2026-12-18 09:48:31,2026-12-18,09:48:31,manual,sad,0.892,negative,Weather,Argument with a close friend,,-0.74,-0.51
+rec_00061,user_001,2026-12-18 10:05:10,2026-12-18,10:05:10,face,happy,0.616,positive,,Webcam scan · 62% Happy,,0.88,0.55
+rec_00156,user_002,2026-12-18 13:41:50,2026-12-18,13:41:50,face,disgust,0.646,negative,,Webcam scan · 65% Disgust,fear,-0.65,0.27
+rec_00314,user_004,2026-12-18 13:42:43,2026-12-18,13:42:43,manual,surprise,0.974,positive,Family,Found lost notes I needed,,0.25,0.9
+rec_00238,user_003,2026-12-18 17:48:30,2026-12-18,17:48:30,text,disgust,0.556,negative,,I am disgusted by this repulsive behavior,sad,-0.67,0.18
+rec_00065,user_001,2026-12-19 08:27:47,2026-12-19,08:27:47,manual,sad,0.864,negative,Work,Argument with a close friend,,-0.67,-0.54
+rec_00157,user_002,2026-12-19 09:43:15,2026-12-19,09:43:15,voice,happy,0.583,positive,,Voice tone · pitch 99 Hz · volume 64%,,0.79,0.58
+rec_00240,user_003,2026-12-19 10:51:09,2026-12-19,10:51:09,manual,angry,0.945,negative,Weather,Stuck in traffic for an hour,,-0.79,0.78
+rec_00393,user_005,2026-12-19 11:26:16,2026-12-19,11:26:16,manual,happy,0.928,positive,Other,Great time with family,,0.88,0.55
+rec_00158,user_002,2026-12-19 12:49:39,2026-12-19,12:49:39,text,neutral,0.822,neutral,,I went to my classes and came back home,,0.0,0.01
+rec_00063,user_001,2026-12-19 13:34:14,2026-12-19,13:34:14,voice,surprise,0.798,positive,,Voice tone · pitch 113 Hz · volume 15%,,0.22,0.94
+rec_00392,user_005,2026-12-19 13:47:40,2026-12-19,13:47:40,manual,neutral,0.946,neutral,Exercise,Nothing special happened,,-0.04,-0.07
+rec_00064,user_001,2026-12-19 15:18:28,2026-12-19,15:18:28,text,happy,0.809,positive,,Feeling cheerful and full of energy this morning,,0.85,0.48
+rec_00239,user_003,2026-12-19 16:32:49,2026-12-19,16:32:49,text,sad,0.58,negative,,I am heartbroken and everything feels heavy,,-0.73,-0.5
+rec_00316,user_004,2026-12-19 19:28:20,2026-12-19,19:28:20,face,happy,0.824,positive,,Webcam scan · 82% Happy,,0.84,0.56
+rec_00159,user_002,2026-12-19 22:30:33,2026-12-19,22:30:33,voice,sad,0.688,negative,,Voice tone · pitch 231 Hz · volume 51%,,-0.67,-0.44
+rec_00160,user_002,2026-12-20 10:30:12,2026-12-20,10:30:12,manual,disgust,0.895,negative,,Unhygienic food place,,-0.57,0.25
+rec_00161,user_002,2026-12-20 13:35:59,2026-12-20,13:35:59,text,neutral,0.656,neutral,,I am just going through my routine today,,-0.02,-0.02
+rec_00162,user_002,2026-12-20 18:09:18,2026-12-20,18:09:18,voice,happy,0.574,positive,,Voice tone · pitch 208 Hz · volume 40%,,0.8,0.6
+rec_00394,user_005,2026-12-20 18:51:18,2026-12-20,18:51:18,text,fear,0.753,negative,,Anxiety is making my heart race constantly,,-0.54,0.73
+rec_00241,user_003,2026-12-21 15:19:42,2026-12-21,15:19:42,text,neutral,0.594,neutral,,"Routine day today, mostly normal activities",,-0.05,0.07
+rec_00066,user_001,2026-12-21 16:58:17,2026-12-21,16:58:17,face,happy,0.817,positive,,Webcam scan · 82% Happy,,0.78,0.53
+rec_00163,user_002,2026-12-22 09:47:37,2026-12-22,09:47:37,manual,happy,0.986,positive,Work,Great time with family,,0.82,0.55
+rec_00243,user_003,2026-12-22 10:04:16,2026-12-22,10:04:16,face,neutral,0.582,neutral,,Webcam scan · 58% Neutral,,-0.02,-0.0
+rec_00317,user_004,2026-12-22 11:32:35,2026-12-22,11:32:35,text,happy,0.902,positive,,Pure joy — my hard work finally paid off,,0.9,0.61
+rec_00318,user_004,2026-12-22 11:49:39,2026-12-22,11:49:39,text,fear,0.684,negative,,I feel insecure and frightened about changes,,-0.51,0.71
+rec_00395,user_005,2026-12-22 12:16:05,2026-12-22,12:16:05,manual,sad,0.965,negative,,Argument with a close friend,,-0.73,-0.46
+rec_00068,user_001,2026-12-22 12:32:52,2026-12-22,12:32:52,text,disgust,0.751,negative,,I feel repulsed by this dirty environment,surprise,-0.62,0.29
+rec_00242,user_003,2026-12-22 17:10:23,2026-12-22,17:10:23,text,happy,0.649,positive,,I feel grateful and proud of what I accomplished,,0.77,0.6
+rec_00067,user_001,2026-12-22 19:21:26,2026-12-22,19:21:26,manual,surprise,0.992,positive,Study,Found lost notes I needed,,0.22,0.98
+rec_00244,user_003,2026-12-23 10:06:57,2026-12-23,10:06:57,text,fear,0.635,negative,,I feel anxious about tomorrow's exam,happy,-0.59,0.75
+rec_00069,user_001,2026-12-23 10:35:08,2026-12-23,10:35:08,manual,neutral,0.955,neutral,Friends & Social,Regular routine day,,-0.03,-0.08
+rec_00070,user_001,2026-12-23 12:14:53,2026-12-23,12:14:53,face,neutral,0.599,neutral,,Webcam scan · 60% Neutral,,-0.0,0.03
+rec_00320,user_004,2026-12-23 12:16:39,2026-12-23,12:16:39,manual,happy,0.978,positive,Friends & Social,Great time with family,,0.79,0.54
+rec_00396,user_005,2026-12-23 19:11:08,2026-12-23,19:11:08,face,happy,0.809,positive,,Webcam scan · 81% Happy,,0.87,0.5
+rec_00321,user_004,2026-12-23 20:53:43,2026-12-23,20:53:43,text,fear,0.717,negative,,Fear of failure is making me anxious every night,,-0.63,0.79
+rec_00319,user_004,2026-12-23 21:18:35,2026-12-23,21:18:35,text,angry,0.567,negative,,I am mad at being ignored and disrespected,,-0.8,0.89
+rec_00164,user_002,2026-12-23 21:59:10,2026-12-23,21:59:10,voice,sad,0.814,negative,,Voice tone · pitch 217 Hz · volume 33%,,-0.73,-0.53
+rec_00322,user_004,2026-12-24 15:59:32,2026-12-24,15:59:32,voice,neutral,0.758,neutral,,Voice tone · pitch 139 Hz · volume 24%,,0.03,0.02
+rec_00071,user_001,2026-12-24 19:30:15,2026-12-24,19:30:15,manual,angry,0.879,negative,Family,Someone broke a promise,,-0.89,0.9
+rec_00245,user_003,2026-12-24 20:54:02,2026-12-24,20:54:02,voice,fear,0.772,negative,,Voice tone · pitch 202 Hz · volume 36%,,-0.56,0.79
+rec_00074,user_001,2026-12-25 08:47:30,2026-12-25,08:47:30,text,neutral,0.693,neutral,,"Routine day today, mostly normal activities",,-0.07,0.0
+rec_00165,user_002,2026-12-25 10:47:46,2026-12-25,10:47:46,manual,neutral,0.988,neutral,,Completed daily tasks,,0.07,0.08
+rec_00325,user_004,2026-12-25 11:43:08,2026-12-25,11:43:08,text,disgust,0.905,negative,,The garbage everywhere is gross and disgusting,,-0.56,0.26
+rec_00166,user_002,2026-12-25 12:31:11,2026-12-25,12:31:11,voice,neutral,0.828,neutral,,Voice tone · pitch 319 Hz · volume 12%,surprise,0.02,0.07
+rec_00323,user_004,2026-12-25 12:38:58,2026-12-25,12:38:58,manual,surprise,0.91,positive,,Received an unexpected gift,,0.19,0.89
+rec_00072,user_001,2026-12-25 14:52:00,2026-12-25,14:52:00,manual,happy,0.938,positive,,Good news from a friend,,0.85,0.52
+rec_00324,user_004,2026-12-25 17:47:32,2026-12-25,17:47:32,text,happy,0.868,positive,,I am excited and grateful for this opportunity,,0.87,0.52
+rec_00073,user_001,2026-12-25 18:24:29,2026-12-25,18:24:29,text,neutral,0.913,neutral,,I feel calm and neutral about everything today,,-0.04,0.04
+rec_00326,user_004,2026-12-26 02:13:00,2026-12-26,02:13:00,manual,neutral,0.977,neutral,Work,Regular routine day,,-0.07,-0.07
+rec_00167,user_002,2026-12-26 02:15:00,2026-12-26,02:15:00,text,neutral,0.723,neutral,,"Nothing unusual happened today, just a normal day",,-0.03,0.04
+rec_00076,user_001,2026-12-26 02:31:00,2026-12-26,02:31:00,voice,angry,0.738,negative,,Voice tone · pitch 289 Hz · volume 70%,,-0.92,0.78
+rec_00075,user_001,2026-12-26 05:21:00,2026-12-26,05:21:00,manual,neutral,0.872,neutral,Health & Sleep,Classes and revision as usual,,0.03,0.02
+rec_00327,user_004,2026-12-26 07:24:00,2026-12-26,07:24:00,manual,surprise,0.859,positive,Work,Received an unexpected gift,,0.24,0.92
+rec_00077,user_001,2026-12-26 07:54:00,2026-12-26,07:54:00,manual,neutral,0.865,neutral,Health & Sleep,Regular routine day,,-0.07,0.05
+rec_00328,user_004,2026-12-26 07:56:00,2026-12-26,07:56:00,face,neutral,0.65,neutral,,Webcam scan · 65% Neutral,,0.05,-0.03
+rec_00397,user_005,2026-12-26 09:17:08,2026-12-26,09:17:08,text,neutral,0.636,neutral,,"Routine day today, mostly normal activities",sad,-0.03,-0.03

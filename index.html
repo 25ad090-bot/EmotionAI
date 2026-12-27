@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EmotionAI — Intelligent Emotion Visualization & Wellbeing Platform</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-layout">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <span class="brand-icon">🔷</span>
+        <div class="brand-text"><strong>EMOTIONAI</strong><small>Wellbeing Platform</small></div>
+      </div>
+      <nav class="side-nav" aria-label="Main navigation">
+        <p class="side-group">Overview</p>
+        <button type="button" class="side-item active" data-view-link="dashboard" onclick="showView('dashboard')"><span class="side-ico">🏠</span><span class="side-label">Dashboard</span></button>
+        <p class="side-group">Capture &amp; reflect</p>
+        <button type="button" class="side-item" data-view-link="checkin" onclick="showView('checkin')"><span class="side-ico">🌸</span><span class="side-label">Emotion Check-in</span></button>
+        <button type="button" class="side-item" data-view-link="results" onclick="showView('results')"><span class="side-ico">🎯</span><span class="side-label">Emotion Results</span></button>
+        <button type="button" class="side-item" data-view-link="journal" onclick="showView('journal')"><span class="side-ico">📖</span><span class="side-label">Mood Journal</span></button>
+        <button type="button" class="side-item" data-view-link="analytics" onclick="showView('analytics')"><span class="side-ico">📈</span><span class="side-label">Emotion Analytics</span></button>
+        <button type="button" class="side-item" data-view-link="calendar" onclick="showView('calendar')"><span class="side-ico">🗓️</span><span class="side-label">Emotion Calendar</span></button>
+        <p class="side-group">Understand</p>
+        <button type="button" class="side-item" data-view-link="insights" onclick="showView('insights')"><span class="side-ico">✨</span><span class="side-label">AI Emotion Insights</span></button>
+        <button type="button" class="side-item" data-view-link="assistant" onclick="showView('assistant')"><span class="side-ico">🤖</span><span class="side-label">AI Mood Assistant</span></button>
+        <button type="button" class="side-item" data-view-link="recommendations" onclick="showView('recommendations')"><span class="side-ico">💡</span><span class="side-label">Smart Recommendations</span></button>
+        <p class="side-group">Support &amp; progress</p>
+        <button type="button" class="side-item" data-view-link="wellness" onclick="showView('wellness')"><span class="side-ico">🧘</span><span class="side-label">Wellness Center</span></button>
+        <button type="button" class="side-item" data-view-link="relaxation" onclick="showView('relaxation')"><span class="side-ico">🎧</span><span class="side-label">Relaxation Studio</span></button>
+        <button type="button" class="side-item" data-view-link="achievements" onclick="showView('achievements')"><span class="side-ico">🏆</span><span class="side-label">Achievements</span></button>
+        <button type="button" class="side-item" data-view-link="reports" onclick="showView('reports')"><span class="side-ico">📄</span><span class="side-label">Reports &amp; Export</span></button>
+        <button type="button" class="side-item" data-view-link="notifications" onclick="showView('notifications')"><span class="side-ico">🔔</span><span class="side-label">Notifications</span><span class="side-badge hidden" id="notifBadge">0</span></button>
+        <button type="button" class="side-item" data-view-link="settings" onclick="showView('settings')"><span class="side-ico">⚙️</span><span class="side-label">Profile &amp; Settings</span></button>
+      </nav>
+      <div class="sidebar-foot">
+        <div id="authButtons" class="nav-auth-row">
+          <button class="auth-login-btn side-login" id="openLoginBtn" type="button">Log in</button>
+          <button class="auth-signup-btn" id="openSignupBtn" type="button">Sign up</button>
+        </div>
+        <div id="loggedInArea" class="nav-auth-row hidden">
+          <span class="nav-user-chip"><span class="avatar" id="navAvatar">?</span><span id="navUserName" class="nav-name">User</span></span>
+          <button class="btn ghost small" id="signOutBtn" type="button">Sign out</button>
+        </div>
+        <button type="button" class="side-foot-btn" id="themeToggleBtn">🌙 Dark mode</button>
+        <button type="button" class="side-foot-btn" id="collapseBtn">« Collapse</button>
+      </div>
+    </aside>
+    <div class="sidebar-backdrop hidden" id="sidebarBackdrop"></div>
+
+    <div class="content-col">
+      <header class="app-topbar">
+        <button type="button" class="icon-btn" id="mobileMenuBtn" aria-label="Toggle menu">☰</button>
+        <div class="topbar-title-wrap">
+          <h2 id="currentViewTitle">Dashboard</h2>
+          <p id="topbarClock"></p>
+        </div>
+        <div class="global-search">
+          <span class="search-ico" aria-hidden="true">⌕</span>
+          <input id="globalSearch" type="search" placeholder="Search pages… (try “journal”)" aria-label="Search pages" autocomplete="off" />
+          <div class="search-results hidden" id="searchResults"></div>
+        </div>
+        <div class="topbar-actions">
+          <span class="saved-pill streak-pill" id="streakPill">🔥 No streak yet</span>
+          <button type="button" class="icon-btn topbar-bell" id="topNotifBtn" aria-label="Open notifications">🔔<span class="topbar-badge hidden" id="topNotifBadge">0</span></button>
+          <button type="button" class="user-chip-btn" id="topUserBtn" aria-label="Open profile settings">
+            <span class="avatar" id="topAvatar">?</span><span id="topUserName">Guest</span>
+          </button>
+          <button class="icon-btn" id="refreshBtn" type="button" title="Refresh data" aria-label="Refresh data">⟳</button>
+        </div>
+      </header>
+
+  <main class="wrap" id="top">
+    <div class="page-title-row" data-view="dashboard">
+      <div class="greet-block">
+        <span class="greet-avatar" id="greetAvatar">?</span>
+        <div>
+          <h2 class="greet-hi">Hi, <span id="greetName">there</span>!</h2>
+          <p id="todayDateText"></p>
+        </div>
+      </div>
+      <div class="page-actions">
+        <button class="btn ghost" type="button" onclick="showView('checkin')">🌸 New check-in</button>
+        <button class="btn primary" type="button" onclick="openCalmMode()">🧘 Quick Calm Mode</button>
+      </div>
+    </div>
+
+    <!-- KPI stats (like reference image 1) -->
+    <section class="kpi-row" aria-label="Key statistics" data-view="dashboard">
+      <div class="kpi-card"><span class="kpi-ico" style="background:#7c3aed">😊</span><div class="kpi-texts"><div class="kpi-label2">Total Entries</div><div class="kpi-value" id="kTotal">0</div><div class="kpi-sub" id="kTotalSub">+0 today</div></div></div>
+      <div class="kpi-card"><span class="kpi-ico" style="background:#16a34a">🌿</span><div class="kpi-texts"><div class="kpi-label2">Today's Mood</div><div class="kpi-value" id="kTodayMood">—</div><div class="kpi-sub" id="kTodaySub">no check-in yet today</div></div></div>
+      <div class="kpi-card"><span class="kpi-ico" style="background:#2563eb">📈</span><div class="kpi-texts"><div class="kpi-label2">Positive Mood</div><div class="kpi-value" id="kPositive">0%</div><div class="kpi-sub" id="kPositiveSub">last 7 days</div></div></div>
+      <div class="kpi-card"><span class="kpi-ico" style="background:#db2777">💗</span><div class="kpi-texts"><div class="kpi-label2">Most Common</div><div class="kpi-value" id="kTrending">—</div><div class="kpi-sub" id="kTrendingSub">no records</div></div></div>
+    </section>
+
+    <!-- Dashboard extras: weekly trend, distribution, AI insight, recent history -->
+    <section data-view="dashboard" class="dash-extras">
+      <div class="grid-dash">
+        <article class="card">
+          <h3 class="card-title">Weekly mood trend</h3>
+          <div class="chart-box-sm"><canvas id="weekTrendDash"></canvas></div>
+        </article>
+        <article class="card">
+          <h3 class="card-title">Emotion distribution</h3>
+          <div class="chart-box-sm"><canvas id="distChartDash"></canvas></div>
+          <div class="legend" id="distLegendDash"></div>
+        </article>
+        <article class="card">
+          <h3 class="card-title">✨ AI weekly insight</h3>
+          <p id="dashInsight" class="dash-insight-text">Analyzing your records…</p>
+          <p id="dashInsightEvidence" class="evidence-text"></p>
+          <div class="recommend-box">
+            <span class="rec-label">Recommended activity</span>
+            <strong id="dashRecommend">—</strong>
+            <button class="btn primary small calm-open-btn" type="button" onclick="openCalmMode()">🧘 Quick Calm Mode</button>
+          </div>
+        </article>
+      </div>
+      <article class="card">
+        <div class="card-head">
+          <h3 class="card-title">Recent mood history</h3>
+          <button class="btn ghost small" type="button" onclick="showView('analytics')">View analytics →</button>
+        </div>
+        <ul id="dashRecent" class="dash-list"></ul>
+      </article>
+    </section>
+
+    <!-- Daily mood check-in (restored from the old project) -->
+    <div class="method-tiles" data-view="checkin">
+      <button type="button" class="method-tile mt-text" onclick="document.getElementById('textsec').scrollIntoView({behavior:'smooth'})"><span class="mt-ico">💬</span><strong>Text Analysis</strong><small>Type your thoughts and get AI analysis</small></button>
+      <button type="button" class="method-tile mt-face" onclick="document.getElementById('live').scrollIntoView({behavior:'smooth'})"><span class="mt-ico">📷</span><strong>Facial Analysis</strong><small>Use webcam to detect emotion</small></button>
+      <button type="button" class="method-tile mt-voice" onclick="document.getElementById('voice').scrollIntoView({behavior:'smooth'})"><span class="mt-ico">🎤</span><strong>Voice Analysis</strong><small>Speak and analyze your voice</small></button>
+      <button type="button" class="method-tile mt-manual" onclick="document.getElementById('checkinName').focus()"><span class="mt-ico">😊</span><strong>Manual Select</strong><small>Choose your mood from options</small></button>
+    </div>
+
+    <section class="checkin-wrap" id="checkin" data-view="checkin">
+      <div class="section-head">
+        <h2>🌸 Daily Mood Check-in</h2>
+        <span class="section-note">Your guided daily ritual — every check-in also feeds the analytics below</span>
+      </div>
+      <div class="grid-checkin">
+        <article class="card">
+          <h3 id="checkinGreet">Hi, there! 👋 How are you feeling?</h3>
+          <label class="field-label" for="checkinName">Your name</label>
+          <input class="dark-input" id="checkinName" placeholder="Your name..." maxlength="30" />
+          <p class="field-label">How are you feeling right now?</p>
+          <div class="mood-chip-grid" id="moodChips"></div>
+          <input class="dark-input" id="moodCustom" placeholder="or type your own mood..." maxlength="80" />
+          <div class="intensity-box2">
+            <div class="intensity-head2">
+              <label for="checkinIntensity">How strong is this feeling?</label>
+              <span id="intensityLabel2">Okay · 3/5</span>
+            </div>
+            <input type="range" id="checkinIntensity" min="1" max="5" step="1" value="3" />
+            <div class="intensity-scale2"><span>Very low</span><span>Very high</span></div>
+          </div>
+          <label class="field-label" for="checkinNote">Add a note <span class="opt">(optional)</span></label>
+          <textarea class="dark-input" id="checkinNote" placeholder="What happened today? A few words is enough..." maxlength="160" rows="2"></textarea>
+          <label class="field-label" for="checkinTrigger">What triggered this mood? <span class="opt">(optional)</span></label>
+          <select class="dark-input" id="checkinTrigger">
+            <option value="">No trigger selected</option>
+            <option value="Work">Work</option>
+            <option value="Study">Study</option>
+            <option value="Family">Family</option>
+            <option value="Friends">Friends &amp; Social</option>
+            <option value="Health">Health &amp; Sleep</option>
+            <option value="Exercise">Exercise</option>
+            <option value="Weather">Weather</option>
+            <option value="Other">Other</option>
+          </select>
+          <label class="field-label" for="checkinTrigger">What triggered this mood? <span class="opt">(optional)</span></label>
+          <select class="dark-input" id="checkinTrigger">
+            <option value="">No trigger selected</option>
+            <option value="Work">Work</option>
+            <option value="Study">Study</option>
+            <option value="Family">Family</option>
+            <option value="Friends">Friends &amp; Social</option>
+            <option value="Health">Health &amp; Sleep</option>
+            <option value="Weather">Weather</option>
+            <option value="Other">Other</option>
+          </select>
+          <button class="btn primary wide-btn" id="logCheckinBtn">✓ Log check-in</button>
+          <p class="checkin-msg" id="checkinMsg" role="status"></p>
+          <div class="mini-week">
+            <span>Your check-ins this week</span>
+            <div class="mini-week-bars" id="checkinWeekBars"></div>
+          </div>
+        </article>
+
+        <article class="card">
+          <h3>💬 Support &amp; Boost</h3>
+          <p class="card-sub">Pick a little boost after your check-in — a joke, a quote, or music.</p>
+          <div class="boost-choice-row">
+            <button type="button" class="boost-choice" data-choice="joke"><span class="b-ico">😂</span>Joke</button>
+            <button type="button" class="boost-choice" data-choice="quote"><span class="b-ico">💬</span>Quote</button>
+            <button type="button" class="boost-choice" data-choice="music"><span class="b-ico">🎵</span>Music</button>
+          </div>
+          <div class="boost-result hidden" id="boostResult">
+            <p class="boost-tag-label" id="boostTag">Here's something for you ✨</p>
+            <div class="boost-output">
+              <span class="boost-type" id="boostType"></span>
+              <div id="boostText">Loading…</div>
+            </div>
+            <div class="btn-row center-row">
+              <button type="button" class="btn ghost small" id="boostAgainBtn">🔄 Another one</button>
+            </div>
+          </div>
+
+          <div class="breath-wrap">
+            <div class="breath-circle" id="breathCircle"><span id="breathText">Ready?</span></div>
+            <div class="breath-info">
+              <strong>60-second breathing reset</strong>
+              <p>Slow, steady breathing can calm your nervous system. Follow the circle: breathe in, hold, breathe out.</p>
+              <button type="button" class="btn ghost small" id="breathBtn">▶ Start breathing</button>
+            </div>
+          </div>
+
+          <p class="field-label">After your boost, how do you feel now?</p>
+          <div class="feedback-row2">
+            <button type="button" class="feedback-btn fb-good" data-feel="good">😊 Good</button>
+            <button type="button" class="feedback-btn fb-better" data-feel="better">✨ Better</button>
+            <button type="button" class="feedback-btn fb-worst" data-feel="worst">😔 Worst</button>
+          </div>
+        </article>
+      </div>
+
+      <div class="card goal-banner">
+        <div class="goal-head"><span>🎯 Weekly goal</span><span id="goalText2">0 / 5 check-ins</span></div>
+        <div class="goal-track"><i id="goalBar2"></i></div>
+        <p class="goal-note2">Log a check-in on 5 days this week to hit your goal.</p>
+      </div>
+    </section>
+
+    <!-- Live face detection + probabilities -->
+    <section class="grid-live" id="live" data-view="checkin">
+      <article class="card cam-card">
+        <div class="card-head">
+          <h2>🎥 Real-time Emotion Detection</h2>
+          <span class="status-pill" id="camStatus">Idle</span>
+        </div>
+        <div class="stage" id="stage">
+          <video id="camVideo" autoplay muted playsinline></video>
+          <div class="face-placeholder" id="camPlaceholder">
+            <div class="ph-face" id="demoFace">🙂</div>
+            <p id="camHint">Position your face in the camera view for emotion detection</p>
+          </div>
+          <div class="face-box hidden" id="faceBox"><span id="faceBoxLabel">—</span></div>
+        </div>
+        <div class="cam-controls">
+          <button class="btn primary" id="startCamBtn">▶ Start Camera</button>
+          <button class="btn ghost" id="stopCamBtn" disabled>⏹ Stop</button>
+          <span class="scan-count" id="scanCountLabel">Scans: 0</span>
+        </div>
+        <p class="fine-print" id="modelNote">Face model: face-api.js (loaded from CDN — needs internet). If the camera or model is unavailable, a clearly-labeled simulation mode starts instead.</p>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <h2>📊 Emotion Analysis</h2>
+          <span class="dom-badge hidden" id="dominantBadge">—</span>
+        </div>
+        <div id="probList"></div>
+        <div class="tip-box">💡 <strong>Tip:</strong> Ensure good lighting and face the camera directly for best results. Probabilities update live while the camera is running.</div>
+      </article>
+    </section>
+
+    <!-- Text sentiment + voice -->
+    <section class="grid-two" data-view="checkin">
+      <article class="card" id="textsec">
+        <h2 class="center">✨ Sentiment Analysis</h2>
+        <p class="card-sub center">Analyze the emotion behind any text (rule-based lexicon demo)</p>
+        <textarea id="sentimentText" placeholder="Type or paste a sentence... e.g. This exceeded my expectations, I am so happy!" rows="4"></textarea>
+        <div class="sample-row">
+          <span>Try:</span>
+          <button type="button" class="sample-chip" data-sample="Horrible experience, I am angry and disappointed">“Horrible experience…”</button>
+          <button type="button" class="sample-chip" data-sample="This exceeded my expectations, I am so happy and grateful!">“Exceeded my expectations…”</button>
+          <button type="button" class="sample-chip" data-sample="I feel anxious about tomorrow but also a little excited">“Anxious but excited…”</button>
+        </div>
+        <div class="btn-row">
+          <button class="btn primary" id="analyzeBtn">Analyze Sentiment</button>
+          <button class="btn ghost" id="clearTextBtn">Clear</button>
+        </div>
+        <div class="sent-result hidden" id="sentimentResult">
+          <div class="sent-label" id="sentLabel">—</div>
+          <div class="polarity-wrap">
+            <div class="polarity-bar"><i id="polarityMarker"></i><span class="pol-zero"></span></div>
+            <div class="polarity-labels"><span>−1 Negative</span><span id="polarityVal">Polarity: 0.00</span><span>Positive +1</span></div>
+          </div>
+          <p>Confidence: <strong id="sentConfidence">—</strong> &nbsp;·&nbsp; Emotion: <strong id="sentEmotion">—</strong> &nbsp;·&nbsp; Subjectivity: <strong id="sentSubjectivity">—</strong></p>
+          <p>Text: <span id="sentEcho"></span></p>
+          <div class="token-box" id="tokenHighlights"></div>
+        </div>
+        <h3 class="recent-title">Recent Predictions</h3>
+        <ul class="recent-list" id="recentPredictions"></ul>
+      </article>
+
+      <article class="card" id="voice">
+        <div class="card-head">
+          <h2>🎙️ Voice Emotion</h2>
+          <span class="status-pill" id="voiceStatus">Idle</span>
+        </div>
+        <canvas id="voiceCanvas" width="640" height="180"></canvas>
+        <div class="volume-row">
+          <span>Volume</span>
+          <div class="volume-track"><i id="volumeBar"></i></div>
+          <strong id="volumeVal">0%</strong>
+        </div>
+        <div class="voice-readout">
+          <div><span class="vr-label">Voice emotion</span><strong id="voiceEmotion">—</strong></div>
+          <div><span class="vr-label">Confidence</span><strong id="voiceConfidence">—</strong></div>
+          <div><span class="vr-label">Pitch</span><strong id="voicePitch">—</strong></div>
+        </div>
+        <audio id="voicePlayback" class="voice-playback hidden" controls></audio>
+        <div class="cam-controls">
+          <button class="btn primary" id="startMicBtn">🎤 Start Microphone</button>
+          <button class="btn ghost" id="stopMicBtn" disabled>⏹ Stop</button>
+          <button class="btn teal" id="saveVoiceBtn" disabled>Save voice emotion</button>
+        </div>
+        <p class="fine-print">Trained model: wav2vec2 speech-emotion (ONNX via Transformers.js, ~90 MB first load) classifies recorded audio every few seconds. Until it loads — or if it fails — a volume/pitch heuristic labels the tone, marked “(heuristic)”.</p>
+      </article>
+    </section>
+
+    <!-- Analytics -->
+    <section id="analytics" data-view="analytics">
+      <div class="analytics-head">
+        <h2>📈 Emotion Analytics</h2>
+        <div class="analytics-actions">
+          <span class="updated-note" id="updatedNote"></span>
+          <button class="btn ghost small" id="clearHistoryBtn">Clear history</button>
+        </div>
+      </div>
+
+      <div class="analytics-filters card">
+        <div class="range-pills" role="group" aria-label="Date range">
+          <button type="button" class="range-pill" data-range="7">7D</button>
+          <button type="button" class="range-pill active" data-range="30">30D</button>
+          <button type="button" class="range-pill" data-range="90">3M</button>
+          <button type="button" class="range-pill" data-range="custom">Custom</button>
+        </div>
+        <div class="custom-range hidden" id="customRange">
+          <input class="dark-input range-date" id="rangeFrom" type="date" aria-label="From date" />
+          <span>→</span>
+          <input class="dark-input range-date" id="rangeTo" type="date" aria-label="To date" />
+        </div>
+        <select class="dark-input filter-select" id="analyticsEmotionFilter" aria-label="Filter by emotion">
+          <option value="all">All emotions</option>
+          <option value="happy">😊 Happy</option><option value="sad">😢 Sad</option><option value="angry">😠 Angry</option>
+          <option value="fear">😨 Fearful</option><option value="surprise">😮 Surprised</option><option value="neutral">😐 Neutral</option><option value="disgust">🤢 Disgusted</option>
+        </select>
+        <select class="dark-input filter-select" id="analyticsMethodFilter" aria-label="Filter by method">
+          <option value="all">All methods</option>
+          <option value="manual">Manual check-in</option><option value="face">Face</option><option value="text">Text</option><option value="voice">Voice</option>
+        </select>
+        <span class="filter-count" id="filterCount"></span>
+      </div>
+
+      <div class="grid-analytics">
+        <article class="card">
+          <h3 class="card-title">◔ Emotion Distribution</h3>
+          <div class="chart-box"><canvas id="distChart"></canvas></div>
+          <div class="legend" id="distLegend"></div>
+        </article>
+
+        <article class="card">
+          <h3 class="card-title">⌁ Emotion Timeline</h3>
+          <div class="chart-box tall"><canvas id="timelineChart"></canvas></div>
+          <p class="fine-print">Emotion probabilities across your recent detections (last 40).</p>
+        </article>
+
+        <article class="card">
+          <h3 class="card-title">◎ Emotion Wheel (Valence × Arousal)</h3>
+          <canvas id="wheelCanvas" width="520" height="420"></canvas>
+          <div class="wheel-legend">
+            <span><i style="background:#facc15"></i>Happy</span><span><i style="background:#67e8f9"></i>Calm zone</span><span><i style="background:#60a5fa"></i>Sad</span><span><i style="background:#f87171"></i>Angry / Fear</span>
+          </div>
+        </article>
+      </div>
+
+      <article class="card stack-card">
+        <h3 class="card-title">🔥 Mood Heatmap — Last 8 Weeks</h3>
+        <div id="moodHeatmap" class="heatmap-grid"></div>
+        <p class="fine-print">Rows are weekdays (Mon–Sun), columns are weeks. Darker = more records that day.</p>
+      </article>
+
+      <article class="card stack-card">
+        <h3 class="card-title">🎯 Trigger Analysis</h3>
+        <div id="triggerAnalysis"><p class="empty-note">No triggers recorded yet — add one when you log a check-in.</p></div>
+      </article>
+
+      <article class="card stack-card">
+        <h3 class="card-title">🕐 Daily Emotion Timeline</h3>
+        <ul id="dailyTimeline" class="dash-list"></ul>
+        <p class="fine-print">Today’s entries grouped by morning, afternoon, evening and night. Click an entry to view its result.</p>
+      </article>
+
+      <article class="card">
+        <h3 class="card-title">🗓️ Mood Calendar — Last 28 Days</h3>
+        <div id="moodCalendar" class="mood-cal"></div>
+        <div class="cal-legend" id="calLegend"></div>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <h3 class="card-title">🗂️ Detection Log</h3>
+          <div class="log-tools">
+            <input class="log-search" id="logSearch" type="search" placeholder="Search log..." aria-label="Search detection log" oninput="filterLogRows(this.value)" />
+            <button class="btn ghost small" id="exportCsvBtn">⬇ Export CSV</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="log-table">
+            <thead><tr><th>#</th><th>Time</th><th>Source</th><th>Emotion</th><th>Confidence</th><th>Valence</th><th>Arousal</th><th>Detail</th><th>Action</th></tr></thead>
+            <tbody id="logBody"></tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+
+    <!-- Emotion Results -->
+    <section data-view="results" class="view-page">
+      <div class="section-head"><h2>🎯 Emotion Results</h2><span class="section-note">Your latest detection across face, text, voice &amp; check-in</span></div>
+      <article class="card">
+        <p class="empty-note" id="resultEmpty">No detections yet — run a face scan, analyze some text, use the microphone, or log a check-in.</p>
+        <div id="resultLatest" class="hidden">
+          <div class="result-top">
+            <span class="result-emoji" id="resultEmoji">😊</span>
+            <div>
+              <div class="result-emotion" id="resultEmotion">—</div>
+              <div class="result-meta" id="resultMeta">—</div>
+            </div>
+          </div>
+          <p class="result-detail" id="resultDetail"></p>
+          <div id="resultProbs"></div>
+          <p class="corrected-note" id="correctedNote"></p>
+          <p class="field-label">Not right? Correct this result:</p>
+          <div class="correct-row" id="correctRow"></div>
+          <p class="fine-print">AI predictions are estimates to support reflection — they are not psychological or medical diagnoses.</p>
+        </div>
+      </article>
+      <article class="card">
+        <h3 class="card-title">Recent detections</h3>
+        <ul id="resultsRecent" class="dash-list"></ul>
+      </article>
+    </section>
+
+    <!-- Mood Journal -->
+    <section data-view="journal" class="view-page">
+      <div class="section-head"><h2>📖 Mood Journal</h2><span class="section-note">Private entries stored only in this browser</span></div>
+      <article class="card">
+        <h3 class="card-title" id="journalFormTitle">New journal entry</h3>
+        <label class="field-label" for="journalWhen">Date &amp; time</label>
+        <input class="dark-input" id="journalWhen" type="datetime-local" />
+        <label class="field-label" for="journalMood">Mood</label>
+        <select class="dark-input" id="journalMood">
+          <option value="happy">😊 Happy</option><option value="sad">😢 Sad</option><option value="angry">😠 Angry</option>
+          <option value="fear">😨 Fearful</option><option value="surprise">😮 Surprised</option><option value="neutral">😐 Neutral</option><option value="disgust">🤢 Disgusted</option>
+        </select>
+        <label class="field-label" for="journalNote">Reflection</label>
+        <textarea class="dark-input" id="journalNote" rows="3" maxlength="500" placeholder="How was your day? What helped, what was hard?"></textarea>
+        <div class="btn-row form-actions">
+          <button class="btn primary" id="journalSaveBtn" type="button">Save entry</button>
+          <button class="btn ghost hidden" id="journalCancelBtn" type="button">Cancel edit</button>
+        </div>
+      </article>
+      <article class="card">
+        <div class="card-head">
+          <h3 class="card-title">Your entries</h3>
+          <div class="log-tools">
+            <input class="log-search" id="journalSearch" type="search" placeholder="Search entries..." aria-label="Search journal entries" />
+            <select class="dark-input journal-filter" id="journalFilter" aria-label="Filter by mood">
+              <option value="all">All moods</option>
+              <option value="happy">😊 Happy</option><option value="sad">😢 Sad</option><option value="angry">😠 Angry</option>
+              <option value="fear">😨 Fearful</option><option value="surprise">😮 Surprised</option><option value="neutral">😐 Neutral</option><option value="disgust">🤢 Disgusted</option>
+            </select>
+          </div>
+        </div>
+        <ul id="journalList" class="journal-list"></ul>
+      </article>
+    </section>
+
+    <!-- Emotion Calendar -->
+    <section data-view="calendar" class="view-page">
+      <div class="section-head">
+        <h2>🗓️ Emotion Calendar</h2>
+        <div class="cal-nav">
+          <button class="btn ghost small" id="calPrevBtn" type="button">‹ Prev</button>
+          <strong id="calMonthLabel">—</strong>
+          <button class="btn ghost small" id="calNextBtn" type="button">Next ›</button>
+        </div>
+      </div>
+      <article class="card">
+        <div class="month-weekdays"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>
+        <div id="monthCalendar" class="month-cal"></div>
+      </article>
+      <article class="card">
+        <h3 class="card-title" id="calDayTitle">Day details</h3>
+        <div id="calDayDetail"><p class="empty-note">Select a day to see its detections and journal entries.</p></div>
+      </article>
+    </section>
+
+    <!-- AI Emotion Insights -->
+    <section data-view="insights" class="view-page">
+      <div class="section-head"><h2>✨ AI Emotion Insights</h2><span class="section-note">Computed from your actual records — each insight shows its evidence</span></div>
+      <article class="card insight-card forecast-card">
+        <div class="ic-title">🔮 Pattern forecast</div>
+        <p class="ic-text" id="forecastText">Collecting your patterns…</p>
+        <p class="ic-evidence" id="forecastEvidence"></p>
+      </article>
+      <div id="insightsGrid" class="insights-grid"></div>
+    </section>
+
+    <!-- AI Mood Assistant -->
+    <section data-view="assistant" class="view-page">
+      <div class="section-head"><h2>🤖 AI Mood Assistant</h2><span class="section-note">A supportive companion — not a medical or psychological diagnosis</span></div>
+      <article class="card">
+        <div class="chat-log" id="chatLog" aria-live="polite"></div>
+        <div class="chat-chips">
+          <button type="button" class="sample-chip chat-chip" data-prompt="How was my week?">How was my week?</button>
+          <button type="button" class="sample-chip chat-chip" data-prompt="I feel sad today">I feel sad today</button>
+          <button type="button" class="sample-chip chat-chip" data-prompt="Give me a breathing exercise">Breathing exercise</button>
+          <button type="button" class="sample-chip chat-chip" data-prompt="Give me a journal prompt">Journal prompt</button>
+          <button type="button" class="sample-chip chat-chip" data-prompt="I need motivation">I need motivation</button>
+        </div>
+        <form class="chat-form" id="chatForm">
+          <input class="dark-input" id="chatInput" placeholder="Talk to your mood assistant..." autocomplete="off" maxlength="300" aria-label="Message the mood assistant" />
+          <button class="btn primary" type="submit">Send</button>
+        </form>
+      </article>
+    </section>
+
+    <!-- Smart Recommendations -->
+    <section data-view="recommendations" class="view-page">
+      <div class="section-head"><h2>💡 Smart Recommendations</h2><span class="section-note">Personalized from your recorded patterns</span></div>
+      <div id="recommendationsGrid" class="insights-grid"></div>
+    </section>
+
+    <!-- Wellness Center -->
+    <section data-view="wellness" class="view-page">
+      <div class="section-head"><h2>🧘 Wellness Center</h2><span class="section-note">Small daily habits that support your mood</span></div>
+      <div class="grid-two wellness-grid">
+        <article class="card">
+          <h3 class="card-title">🌸 Daily affirmation</h3>
+          <p class="affirmation-text" id="affirmationText">—</p>
+          <button class="btn ghost small" id="newAffirmBtn" type="button">🔄 Another affirmation</button>
+        </article>
+        <article class="card">
+          <h3 class="card-title">🙏 Gratitude journal</h3>
+          <div class="gratitude-row">
+            <input class="dark-input" id="gratitudeInput" placeholder="One thing you're grateful for today..." maxlength="140" />
+            <button class="btn primary" id="gratitudeAddBtn" type="button">Add</button>
+          </div>
+          <ul id="gratitudeList" class="dash-list"></ul>
+        </article>
+        <article class="card">
+          <h3 class="card-title">🪞 Guided reflection</h3>
+          <p class="affirmation-text reflection-text" id="reflectionPrompt">—</p>
+          <button class="btn ghost small" id="newReflectionBtn" type="button">🔄 New prompt</button>
+          <button class="btn primary small" type="button" onclick="showView('journal')">Write in journal →</button>
+        </article>
+        <article class="card">
+          <h3 class="card-title">🎯 Goals &amp; streaks</h3>
+          <p id="wellnessGoalText" class="wellness-stat-text">—</p>
+          <button class="btn ghost small" type="button" onclick="showView('checkin')">Go to daily check-in →</button>
+        </article>
+        <article class="card">
+          <h3 class="card-title">🌙 Evening wind-down</h3>
+          <p class="card-sub">A short reset before sleep: dim the noise, breathe slowly, and note one good moment.</p>
+          <button class="btn primary small" id="calmModeBtn" type="button">🧘 Start Calm Mode</button>
+        </article>
+      </div>
+    </section>
+
+    <!-- Relaxation Studio -->
+    <section data-view="relaxation" class="view-page">
+      <div class="section-head"><h2>🎧 Relaxation Studio</h2><span class="section-note">Breathing, meditation timers and calming music</span></div>
+      <div class="grid-two wellness-grid">
+        <article class="card">
+          <h3 class="card-title">🫧 Guided breathing</h3>
+          <div class="breath-wrap breath-wrap2">
+            <div class="breath-circle" id="breath2Circle"><span id="breath2Text">Ready?</span></div>
+            <div class="breath-info">
+              <strong>4 · 4 · 4 breathing</strong>
+              <p>Breathe in for 4 seconds, hold for 4, breathe out for 4. Repeat for a minute.</p>
+              <button class="btn ghost small" id="breath2Btn" type="button">▶ Start breathing</button>
+            </div>
+          </div>
+        </article>
+        <article class="card">
+          <h3 class="card-title">🧘 Meditation timer</h3>
+          <div class="med-display" id="medDisplay">05:00</div>
+          <div class="med-row">
+            <select class="dark-input med-select" id="medMinutes" aria-label="Meditation length">
+              <option value="1">1 minute</option><option value="3">3 minutes</option><option value="5" selected>5 minutes</option><option value="10">10 minutes</option>
+            </select>
+            <button class="btn primary" id="medStartBtn" type="button">▶ Start</button>
+          </div>
+          <p class="fine-print">Sit comfortably, follow your breath, and let sounds come and go.</p>
+        </article>
+        <article class="card">
+          <h3 class="card-title">🎵 Calming music</h3>
+          <p class="card-sub">Open a relaxing playlist in Spotify (free, in a new tab).</p>
+          <button class="btn primary" id="relaxMusicBtn" type="button">🎧 Open relaxing music</button>
+        </article>
+      </div>
+    </section>
+
+    <div class="grid-two wellness-grid" data-view="relaxation">
+      <article class="card">
+        <h3 class="card-title">🌧️ Relaxation sounds</h3>
+        <p class="card-sub">Original generated ambience (Web Audio) — no audio files needed.</p>
+        <div class="sound-row">
+          <button type="button" class="sound-btn" data-sound="rain">🌧️ Rain</button>
+          <button type="button" class="sound-btn" data-sound="ocean">🌊 Ocean</button>
+          <button type="button" class="sound-btn" data-sound="nature">🐦 Nature</button>
+          <button type="button" class="btn ghost small" id="soundStopBtn">⏹ Stop</button>
+        </div>
+        <p class="fine-print">Session time: <strong id="relaxSessionTime">00:00</strong></p>
+      </article>
+      <article class="card">
+        <h3 class="card-title">🎯 Focus timer</h3>
+        <div class="med-display" id="focusDisplay">25:00</div>
+        <div class="med-row">
+          <select class="dark-input med-select" id="focusMinutes" aria-label="Focus length">
+            <option value="10">10 minutes</option><option value="25" selected>25 minutes</option><option value="50">50 minutes</option>
+          </select>
+          <button class="btn primary" id="focusStartBtn" type="button">▶ Start</button>
+        </div>
+        <p class="fine-print">One task, one timer. Finish the session to log it in your activity history.</p>
+      </article>
+    </div>
+
+    <!-- Achievements -->
+    <section data-view="achievements" class="view-page">
+      <div class="section-head"><h2>🏆 Achievements</h2><span class="section-note">Unlocked automatically from your real records</span></div>
+      <div id="achievementsGrid" class="insights-grid"></div>
+    </section>
+
+    <!-- Reports & Export -->
+    <section data-view="reports" class="view-page">
+      <div class="section-head"><h2>📄 Reports &amp; Export</h2><span class="section-note">Your personal monthly emotion story</span></div>
+      <div class="grid-two wellness-grid">
+        <article class="card">
+          <h3 class="card-title">This month at a glance</h3>
+          <div id="reportSummary"><p class="empty-note">No records this month yet.</p></div>
+        </article>
+        <article class="card">
+          <h3 class="card-title">📖 Your Monthly Emotion Story</h3>
+          <div id="monthlyStory"><p class="empty-note">Your story will appear here as you record this month.</p></div>
+          <button class="btn ghost small" id="storyPdfBtn" type="button">📄 Download story as PDF</button>
+        </article>
+        <article class="card">
+          <h3 class="card-title">Downloads</h3>
+          <div class="report-range">
+            <label for="reportFrom">From</label><input class="dark-input range-date" id="reportFrom" type="date" />
+            <label for="reportTo">To</label><input class="dark-input range-date" id="reportTo" type="date" />
+            <button class="btn ghost small" id="exportCsvRangeBtn" type="button">⬇ CSV for range</button>
+          </div>
+          <div class="report-actions">
+            <button class="btn primary" id="pdfBtn" type="button">📄 Download monthly PDF report</button>
+            <button class="btn ghost" id="exportCsvBtn2" type="button">⬇ Export detections as CSV</button>
+            <button class="btn ghost" id="exportJsonBtnR" type="button">⬇ Export all data as JSON</button>
+          </div>
+          <p class="fine-print">PDF opens your browser print dialog — choose “Save as PDF”. JSON includes detections, journal and gratitude entries.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Notifications -->
+    <section data-view="notifications" class="view-page">
+      <div class="section-head"><h2>🔔 Notifications</h2><span class="section-note">Preferences and updates from your own activity</span></div>
+      <article class="card">
+        <h3 class="card-title">Preferences</h3>
+        <label class="pref-row"><span>Daily check-in reminder</span><span class="switch"><input type="checkbox" id="notifDaily" /><span class="slider"></span></span></label>
+        <label class="pref-row"><span>Weekly summary</span><span class="switch"><input type="checkbox" id="notifWeekly" /><span class="slider"></span></span></label>
+        <label class="pref-row"><span>Streak encouragement</span><span class="switch"><input type="checkbox" id="notifStreak" /><span class="slider"></span></span></label>
+        <label class="pref-row"><span>Journal reminders</span><span class="switch"><input type="checkbox" id="notifJournal" /><span class="slider"></span></span></label>
+        <label class="pref-row"><span>Wellbeing activity reminders</span><span class="switch"><input type="checkbox" id="notifWellbeing" /><span class="slider"></span></span></label>
+      </article>
+      <article class="card">
+        <div class="card-head">
+          <h3 class="card-title">Updates</h3>
+          <button class="btn ghost small" id="markReadBtn" type="button">Mark all read</button>
+        </div>
+        <ul id="notifList" class="dash-list"></ul>
+      </article>
+    </section>
+
+    <!-- Profile & Settings -->
+    <section data-view="settings" class="view-page">
+      <div class="section-head"><h2>⚙️ Profile &amp; Settings</h2><span class="section-note">Manage your account, theme and privacy — all stored locally</span></div>
+      <div class="grid-two wellness-grid">
+        <article class="card">
+          <h3 class="card-title">Profile</h3>
+          <label class="field-label" for="settingsName">Display name</label>
+          <input class="dark-input" id="settingsName" maxlength="40" />
+          <label class="field-label" for="settingsEmail">Email</label>
+          <input class="dark-input" id="settingsEmail" type="email" />
+          <div class="btn-row form-actions"><button class="btn primary" id="saveProfileBtn" type="button">Save profile</button></div>
+          <p class="fine-print" id="settingsMsg"></p>
+        </article>
+        <article class="card">
+          <h3 class="card-title">Appearance</h3>
+          <p class="card-sub">Choose your theme. Dark navy is the default EmotionAI look; Light is a clean light theme for daytime use.</p>
+          <div class="btn-row">
+            <button class="btn ghost" id="themeDarkBtn" type="button">🌙 Dark navy</button>
+            <button class="btn ghost" id="themeLightBtn" type="button">☀️ Light theme</button>
+          </div>
+          <h3 class="card-title settings-sub">Privacy &amp; data</h3>
+          <div class="report-actions">
+            <button class="btn ghost" id="exportJsonBtnS" type="button">⬇ Export all my data (JSON)</button>
+            <button class="btn ghost danger-btn2" id="deleteAllDataBtn" type="button">Delete all detections</button>
+            <button class="btn ghost danger-btn2" id="deleteAccountBtn" type="button">Delete account &amp; all data</button>
+          </div>
+        </article>
+        <article class="card">
+          <h3 class="card-title">🔐 Permissions</h3>
+          <p class="card-sub">Camera and microphone are only requested when you start a detection — EmotionAI never records in the background.</p>
+          <div class="perm-rows">
+            <div class="perm-row"><span>📷 Camera <strong id="camPermStatus">Unknown</strong></span><button class="btn ghost small" id="camPermBtn" type="button">Request camera</button></div>
+            <div class="perm-row"><span>🎤 Microphone <strong id="micPermStatus">Unknown</strong></span><button class="btn ghost small" id="micPermBtn" type="button">Request microphone</button></div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <span class="footer-brand">🔷 EmotionAI — Intelligent Emotion Visualization &amp; Wellbeing</span>
+      <span class="footer-note">Face: face-api.js · Voice: wav2vec2 ONNX · Text: lexicon demo · Private by design — your data stays in this browser</span>
+    </footer>
+  </main>
+
+    </div>
+  </div>
+
+  <!-- Quick Calm Mode -->
+  <div class="calm-overlay hidden" id="calmOverlay" role="dialog" aria-modal="true" aria-label="Quick Calm Mode">
+    <button class="calm-exit" id="calmExitBtn" type="button">✕ Exit Calm Mode</button>
+    <div class="calm-circle" id="calmCircle"><span id="calmText">Get comfortable…</span></div>
+    <p class="calm-msg" id="calmMsg">You are safe here. Let’s slow down together.</p>
+    <div class="calm-grounding">
+      <p><strong>Grounding — 5 · 4 · 3 · 2 · 1</strong></p>
+      <p>Name 5 things you can see, 4 you can touch, 3 you can hear, 2 you can smell, and 1 you can taste.</p>
+    </div>
+  </div>
+  <div class="toast-box" id="toastBox" aria-live="polite"></div>
+
+  <!-- Login / Sign-up overlay -->
+  <div class="auth-overlay hidden" id="authOverlay" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+    <div class="auth-card">
+      <button class="auth-close hidden" id="authCloseBtn" type="button" aria-label="Close">✕</button>
+      <div class="auth-logo">🔷</div>
+      <h2 id="authTitle">Welcome back</h2>
+      <p class="auth-sub" id="authSub">Log in to continue to your emotion dashboard.</p>
+      <div class="auth-tabs" role="tablist" aria-label="Authentication">
+        <button class="auth-tab active" id="tabLogin" type="button" role="tab">Log in</button>
+        <button class="auth-tab" id="tabSignup" type="button" role="tab">Sign up</button>
+      </div>
+      <form id="authForm" novalidate>
+        <div class="auth-field hidden" id="nameField">
+          <label for="authName">Full name</label>
+          <input class="dark-input" id="authName" type="text" placeholder="Your name" autocomplete="name" maxlength="40" />
+        </div>
+        <div class="auth-field">
+          <label for="authEmail">Email</label>
+          <input class="dark-input" id="authEmail" type="email" placeholder="you@example.com" autocomplete="email" />
+        </div>
+        <div class="auth-field">
+          <label for="authPassword">Password</label>
+          <input class="dark-input" id="authPassword" type="password" placeholder="••••••••" autocomplete="current-password" />
+        </div>
+        <div class="auth-field hidden" id="confirmField">
+          <label for="authConfirm">Confirm password</label>
+          <input class="dark-input" id="authConfirm" type="password" placeholder="••••••••" autocomplete="new-password" />
+        </div>
+        <button type="button" class="auth-guest" id="forgotBtn">Forgot password?</button>
+        <p class="auth-error" id="authError" role="alert"></p>
+        <button class="btn primary auth-submit" id="authSubmit" type="submit">Log in</button>
+      </form>
+      <button class="btn ghost auth-demo" id="demoLoginBtn" type="button">▶ Use demo account</button>
+      <button class="auth-guest" id="guestBtn" type="button">Continue as guest →</button>
+      <p class="auth-note">Demo-only authentication stored in this browser (localStorage) — not secure, so please don’t reuse a real password.</p>
+    </div>
+  </div>
+
+  <script type="module">
+    // Pretrained speech-emotion model (wav2vec2, ONNX quantized) via Transformers.js.
+    // Loaded lazily on first microphone use; the heuristic keeps working meanwhile.
+    import { pipeline } from 'https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2';
+    window.__voiceAI = {
+      ready: false, loading: false, classifier: null, error: null,
+      async load() {
+        if (this.classifier) return this.classifier;
+        if (!this.loading) {
+          this.loading = true;
+          try {
+            this.classifier = await pipeline('audio-classification', 'onnx-community/wav2vec2-base-Speech_Emotion_Recognition-ONNX', { quantized: true });
+            this.ready = true;
+          } catch (e) {
+            this.error = String((e && e.message) || e);
+          }
+          this.loading = false;
+        }
+        return this.classifier;
+      },
+      async classify(samples) {
+        const clf = await this.load();
+        if (!clf) return null;
+        try {
+          return await clf(samples, { topk: 6 });
+        } catch (e) {
+          return await clf(samples);
+        }
+      }
+    };
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

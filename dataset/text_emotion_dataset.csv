@@ -1,0 +1,113 @@
+text,emotion,sentiment
+"I am so happy today, everything went wonderfully well",happy,positive
+"This exceeded my expectations, I am delighted",happy,positive
+What a joyful and amazing day with my friends,happy,positive
+I feel grateful and proud of what I accomplished,happy,positive
+Excellent news! I passed my exam with a great score,happy,positive
+"Today made me smile so much, I love this feeling",happy,positive
+I am excited and grateful for this opportunity,happy,positive
+"Wonderful surprise, I could not be happier",happy,positive
+Feeling cheerful and full of energy this morning,happy,positive
+"Best day in a long time, I enjoyed every moment",happy,positive
+I am thrilled about my project presentation,happy,positive
+Pure joy — my hard work finally paid off,happy,positive
+"I feel calm, happy and satisfied with life today",happy,positive
+"Great results, I am really pleased and proud",happy,positive
+Happiness is spending time with people I love,happy,positive
+Everything feels perfect and beautiful today,happy,positive
+I feel sad and lonely today,sad,negative
+"Horrible experience, I am disappointed and upset",sad,negative
+I miss home and I keep crying,sad,negative
+"Today was gloomy, I feel miserable and tired",sad,negative
+I am heartbroken and everything feels heavy,sad,negative
+I feel unhappy and alone in this difficult time,sad,negative
+"A sad day, I have no energy and feel low",sad,negative
+I am depressed and nothing seems to cheer me up,sad,negative
+I miss my family so much it hurts,sad,negative
+Feeling down and sorrowful for no clear reason,sad,negative
+"Tears keep coming, I feel broken inside",sad,negative
+I lost something important and I am grieving,sad,negative
+"Lonely evening, I wish someone was here",sad,negative
+I feel disappointed in myself today,sad,negative
+This sadness is overwhelming and exhausting,sad,negative
+I feel hopeless and empty right now,sad,negative
+I am furious about this unfair treatment,angry,negative
+This frustrating service made me very angry,angry,negative
+"I hate being treated this way, it is infuriating",angry,negative
+I am annoyed and irritated by constant delays,angry,negative
+"Rage is building up, I need to calm down",angry,negative
+I am mad at being ignored and disrespected,angry,negative
+This makes me angry and frustrated every day,angry,negative
+"Unacceptable behavior, I am absolutely furious",angry,negative
+I feel wrath towards this dishonest person,angry,negative
+Constant interruptions are really annoying me,angry,negative
+I am irritated by the unfair rules here,angry,negative
+This stupid mistake makes me so angry,angry,negative
+I hate the disrespectful attitude I received,angry,negative
+Fury is rising because nobody listens to me,angry,negative
+I am angry about the broken promises,angry,negative
+This unfair decision makes me furious,angry,negative
+I feel anxious about tomorrow's exam,fear,negative
+I am scared and worried about the results,fear,negative
+"Panic is rising, I feel terrified",fear,negative
+I am nervous and uneasy about speaking publicly,fear,negative
+Fear of failure is making me anxious every night,fear,negative
+I feel frightened and insecure about the future,fear,negative
+Anxiety is making my heart race constantly,fear,negative
+I am worried something bad will happen,fear,negative
+Terrified of the dark and unknown sounds,fear,negative
+I feel panic whenever I think about the interview,fear,negative
+Nervousness is ruining my sleep every night,fear,negative
+I am afraid of disappointing my parents,fear,negative
+"Uneasy feeling, something bad might happen",fear,negative
+Fear and worry are dominating my mind today,fear,negative
+I feel insecure and frightened about changes,fear,negative
+Anxious thoughts keep running through my head,fear,negative
+"Wow, this result surprised me completely",surprise,positive
+I am amazed and astonished by the news,surprise,positive
+What an unexpected and shocking surprise,surprise,positive
+Incredible! I never expected this to happen,surprise,positive
+I am startled by how fast this happened,surprise,positive
+"Unbelievable turn of events, I am astounded",surprise,positive
+"Such an unexpected gift, I am speechless",surprise,positive
+"Wow, that was totally unexpected and amazing",surprise,positive
+I am surprised and amazed by the sudden announcement,surprise,positive
+Astonishing news came out of nowhere,surprise,positive
+"I did not see that coming, truly shocking",surprise,positive
+What a surprising twist in events today,surprise,positive
+"Stunned silence, I cannot believe this surprise",surprise,positive
+"Unexpected success, I am completely amazed",surprise,positive
+That result surprised everyone in the room,surprise,positive
+"Incredible surprise, my heart is racing with wonder",surprise,positive
+This is disgusting and absolutely gross,disgust,negative
+The dirty place revolted me completely,disgust,negative
+I am disgusted by this repulsive behavior,disgust,negative
+That smell was revolting and nasty,disgust,negative
+Gross habits make me feel sick with disgust,disgust,negative
+I find this dishonest act truly disgusting,disgust,negative
+"Repulsive conditions everywhere, I feel nauseous",disgust,negative
+This nasty food was absolutely disgusting,disgust,negative
+I am disgusted by the lack of hygiene here,disgust,negative
+"Revolting sight, I cannot stand looking at it",disgust,negative
+The garbage everywhere is gross and disgusting,disgust,negative
+"Such a nasty smell, I almost vomited",disgust,negative
+Disgusting treatment of animals makes me angry and sick,disgust,negative
+I feel repulsed by this dirty environment,disgust,negative
+This gross behavior is unacceptable and revolting,disgust,negative
+"Nasty and disgusting, I want to leave immediately",disgust,negative
+"Today was an ordinary day, nothing special happened",neutral,neutral
+I went to my classes and came back home,neutral,neutral
+It is a regular working day like any other,neutral,neutral
+"I feel okay, neither happy nor sad",neutral,neutral
+"Routine day today, mostly normal activities",neutral,neutral
+I ate lunch and continued my daily work,neutral,neutral
+"Nothing unusual happened today, just a normal day",neutral,neutral
+I feel calm and neutral about everything today,neutral,neutral
+A typical day with classes and homework,neutral,neutral
+Mood is stable and everything is fine,neutral,neutral
+I spent the day studying and revising notes,neutral,neutral
+"Average day, no strong feelings either way",neutral,neutral
+I am just going through my routine today,neutral,neutral
+"Feeling neutral and relaxed, nothing to report",neutral,neutral
+"Normal day, meetings and regular tasks",neutral,neutral
+I feel balanced and neither excited nor upset,neutral,neutral
