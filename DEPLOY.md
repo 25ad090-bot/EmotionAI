@@ -1,9 +1,14 @@
 # Deploying EmotionAI
 
 EmotionAI is a static web app (HTML/CSS/JS) with a zero-dependency Node server
-(`server.js`) for self-hosting. User data (accounts, detections, journal) is
-stored in each visitor's browser `localStorage` — there is no database to run.
-A production PostgreSQL/Supabase design is in `SUPABASE-SCHEMA.sql`.
+(`server.js`) for self-hosting. When served by the Node server, the app uses a
+**real SQLite database** (`data/emotionai.db`, created automatically via Node's
+built-in `node:sqlite`): server-side accounts (scrypt-hashed passwords),
+7-day sessions, and synced emotion entries, journal, gratitude, chat,
+activities, and settings — data persists across restarts and devices that use
+this server. On static hosting (GitHub Pages) there is no API, so the app
+transparently falls back to per-browser `localStorage` demo mode. A production
+PostgreSQL/Supabase design with the same field shape is in `SUPABASE-SCHEMA.sql`.
 
 ## Option A — Already live (GitHub Pages)
 
@@ -65,6 +70,19 @@ docker run -d --name emotionai -p 8080:8080 --restart unless-stopped emotionai
 3. Build command: *(none needed)* · Start command: `npm start`
 4. The platform injects `PORT` automatically; the server binds `0.0.0.0:$PORT`.
 
+## Database
+
+- File: `data/emotionai.db` (SQLite, WAL mode). Override with `DB_PATH=/path/to/db.sqlite`.
+- Back up by copying that single file. It is gitignored — never commit it.
+- Docker: persist it with a volume: `docker run -v emotionai-data:/app/data -p 8080:8080 emotionai`.
+- Tables: `users`, `sessions`, `emotion_entries`, `mood_journals`,
+  `gratitude_entries`, `user_state` (chat/activities/preferences/stats).
+- API (Bearer token from `/api/login`, `/api/register`, or `/api/demo`):
+  `GET /api/me` (pull all my data), `PUT /api/sync` (replace my synced data),
+  `PUT /api/profile`, `POST /api/reset`, `POST /api/logout`, `DELETE /api/account`.
+- Auth is demo-grade (local accounts, no email verification). For production
+  multi-user accounts use Supabase Auth + the schema in `SUPABASE-SCHEMA.sql`.
+
 ## Important notes
 
 - **Camera/microphone:** browsers require a secure context. `localhost` and any
@@ -73,8 +91,9 @@ docker run -d --name emotionai -p 8080:8080 --restart unless-stopped emotionai
   (e.g. Caddy/Traefik/Let's Encrypt) for a public IP/hostname.
 - **First load needs internet** for CDN libraries/models (Chart.js, face-api.js,
   the wav2vec2 voice model via Transformers.js).
-- **Accounts are demo-grade:** sign-up/login data lives in each browser's
-  `localStorage`. For real multi-device accounts, migrate the data layer to the
-  Supabase schema in `SUPABASE-SCHEMA.sql` (identical field shape).
+- **Accounts are demo-grade:** on the Node server they live in SQLite with
+  scrypt-hashed passwords and 7-day session tokens; on GitHub Pages (no API)
+  they fall back to per-browser `localStorage`. For production multi-user
+  accounts, migrate to Supabase Auth using `SUPABASE-SCHEMA.sql`.
 - **Health check:** `GET /healthz` returns `{"status":"ok",...}` — point your
   platform's health check there.

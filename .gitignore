@@ -10,3 +10,6 @@ __pycache__/
 
 # Local server / logs
 *.log
+
+# SQLite database (server-side user data — never commit)
+data/

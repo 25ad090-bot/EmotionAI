@@ -137,6 +137,7 @@ function addDetection(source, scoresInput, detail, extra) {
   });
   if (detections.length > 400) detections = detections.slice(-400);
   saveDetections();
+  queueSync();
   renderAll();
   return dom;
 }
@@ -1015,6 +1016,99 @@ let currentUser = null;
 let guestMode = false;
 let authTabMode = "login";
 
+/* ===== Real database sync (server.js SQLite API) with localStorage fallback =====
+   When served by the Node server, login/register use the real database and
+   records sync to SQLite. On static hosting (GitHub Pages, no API) every call
+   fails soft and the original local demo auth/storage keeps working. */
+let serverToken = "";
+try { serverToken = localStorage.getItem("emoVisionServerToken") || ""; } catch (e) {}
+let serverOnline = null;
+let syncTimer = null;
+
+async function dbFetch(path, opts) {
+  opts = opts || {};
+  try {
+    const headers = { "Content-Type": "application/json" };
+    if (serverToken) headers.Authorization = "Bearer " + serverToken;
+    const res = await fetch(path, { method: opts.method || "GET", headers, body: opts.body });
+    const data = await res.json().catch(() => null);
+    if (res.ok && data) serverOnline = true;
+    return { ok: res.ok, status: res.status, data };
+  } catch (e) {
+    serverOnline = false;
+    return { ok: false, status: 0, data: null };
+  }
+}
+
+function queueSync() {
+  if (!serverToken || !currentUser) return;
+  clearTimeout(syncTimer);
+  syncTimer = setTimeout(() => { pushSync().catch(() => {}); }, 500);
+}
+
+async function pushSync() {
+  if (!serverToken || !currentUser) return false;
+  const payload = {
+    detections,
+    journal: journalEntries,
+    gratitude: gratitudeEntries,
+    state: {
+      chat: chatHistory,
+      activities: { counts: activityCounts, lastDay: activityLastDay },
+      prefs: notifPrefs,
+      stats,
+    },
+  };
+  const r = await dbFetch("/api/sync", { method: "PUT", body: JSON.stringify(payload) });
+  return r.ok;
+}
+
+async function pullSync() {
+  if (!serverToken || !currentUser) return false;
+  const r = await dbFetch("/api/me");
+  if (!r.ok || !r.data || !r.data.sync) return false;
+  serverOnline = true;
+  const sync = r.data.sync;
+  const hasServerData = (sync.detections && sync.detections.length) || (sync.journal && sync.journal.length) || (sync.gratitude && sync.gratitude.length);
+  if (hasServerData) {
+    detections = (sync.detections || []).slice().sort((a, b) => a.ts - b.ts);
+    journalEntries = (sync.journal || []).slice().sort((a, b) => b.ts - a.ts);
+    gratitudeEntries = sync.gratitude || [];
+    const st = sync.state || {};
+    if (Array.isArray(st.chat)) {
+      chatHistory = st.chat;
+      const log = $("chatLog");
+      if (log) {
+        log.innerHTML = "";
+        chatHistory.forEach((m) => appendChat(m.role, m.text, false));
+      }
+    }
+    if (st.activities && st.activities.counts) { activityCounts = st.activities.counts; activityLastDay = st.activities.lastDay || ""; saveActivities(); }
+    if (st.prefs) { notifPrefs = { daily: true, weekly: true, streak: true, journal: true, wellbeing: true, ...st.prefs }; saveNotifPrefs(); }
+    if (st.stats && typeof st.stats === "object") { stats = { ...stats, ...st.stats }; saveStats(); }
+    saveDetections(); saveJournal(); saveGratitude(); saveChat();
+  } else {
+    await pushSync(); // first server login: upload existing local records (migration)
+  }
+  return true;
+}
+
+async function tryServerAuth(mode, creds) {
+  // Returns "handled" (session started), "error" (error shown), or "offline" (caller falls back to local demo auth)
+  const routes = { login: "/api/login", signup: "/api/register", demo: "/api/demo" };
+  const route = routes[mode];
+  if (!route) return "offline";
+  const r = await dbFetch(route, { method: "POST", body: JSON.stringify(creds || {}) });
+  if (r.data && r.data.user && r.data.token) {
+    serverToken = r.data.token;
+    try { localStorage.setItem("emoVisionServerToken", serverToken); } catch (e) {}
+    startSession(r.data.user); // reloads; pullSync runs on init and loads DB records
+    return "handled";
+  }
+  if (r.data && r.data.error) { setAuthError(r.data.error); return "error"; }
+  return "offline";
+}
+
 function getUsers() {
   try { return JSON.parse(localStorage.getItem(LS_USERS)) || []; } catch (e) { return []; }
 }
@@ -1094,7 +1188,7 @@ function startSession(user) {
   hideAuth();
   location.reload(); // reload so per-user data (detections/journal/chat) loads for this account
 }
-function handleAuthSubmit(ev) {
+async function handleAuthSubmit(ev) {
   ev.preventDefault();
   const email = (($("authEmail")?.value) || "").trim().toLowerCase();
   const pass = $("authPassword")?.value || "";
@@ -1104,6 +1198,16 @@ function handleAuthSubmit(ev) {
   if (authTabMode === "reset") {
     const confirmReset = $("authConfirm")?.value || "";
     if (pass !== confirmReset) { setAuthError("Passwords do not match."); return; }
+    const sr = await dbFetch("/api/reset", { method: "POST", body: JSON.stringify({ email, password: pass }) });
+    if (sr.ok) {
+      const pwEl = $("authPassword"); if (pwEl) pwEl.value = "";
+      switchAuthTab("login");
+      $("authEmail").value = email;
+      showToast("Password reset ✓ Please log in with your new password.");
+      return;
+    }
+    if (sr.data && sr.data.error) { setAuthError(sr.data.error); return; }
+    // offline (static hosting): fall through to local demo reset below
     const idx = users.findIndex((u) => u.email === email);
     if (idx < 0) { setAuthError("No account found for this email."); return; }
     users[idx].pass = hashPassword(email + ":" + pass);
@@ -1120,6 +1224,8 @@ function handleAuthSubmit(ev) {
     const confirm = $("authConfirm")?.value || "";
     if (name.length < 2) { setAuthError("Please enter your name."); return; }
     if (pass !== confirm) { setAuthError("Passwords do not match."); return; }
+    const sr = await tryServerAuth("signup", { name, email, password: pass });
+    if (sr === "handled" || sr === "error") return;
     if (users.some((u) => u.email === email)) { setAuthError("An account with this email already exists. Try logging in."); return; }
     const user = { name, email, pass: hashPassword(email + ":" + pass), createdAt: Date.now() };
     users.push(user);
@@ -1127,12 +1233,16 @@ function handleAuthSubmit(ev) {
     startSession(user);
     return;
   }
+  const sr = await tryServerAuth("login", { email, password: pass });
+  if (sr === "handled" || sr === "error") return;
   const user = users.find((u) => u.email === email);
   if (!user) { setAuthError("No account found for this email. Try signing up first."); return; }
   if (user.pass !== hashPassword(email + ":" + pass)) { setAuthError("Incorrect password. Please try again."); return; }
   startSession(user);
 }
-function demoLogin() {
+async function demoLogin() {
+  const sr = await tryServerAuth("demo", {});
+  if (sr === "handled" || sr === "error") return;
   const email = "demo@emovision.app", pass = "demo1234";
   const users = getUsers();
   let user = users.find((u) => u.email === email);
@@ -1143,7 +1253,13 @@ function demoLogin() {
   }
   startSession(user);
 }
-function signOut() {
+async function signOut() {
+  if (serverToken) {
+    const tok = serverToken;
+    serverToken = "";
+    try { localStorage.removeItem("emoVisionServerToken"); } catch (e) {}
+    try { await fetch("/api/logout", { method: "POST", headers: { Authorization: "Bearer " + tok } }); } catch (e) {}
+  }
   currentUser = null;
   guestMode = false;
   sessionStorage.removeItem(SS_GUEST);
@@ -1169,6 +1285,9 @@ document.addEventListener("DOMContentLoaded", () => {
   loadAll();
   migrateLegacy();
   loadSession();
+  if (serverToken && currentUser) {
+    pullSync().then((ok) => { if (ok) renderAll(); }).catch(() => {});
+  }
   if (typeof Chart !== "undefined") {
     Chart.defaults.color = cssVar("--muted", "#8ea0bd");
     Chart.defaults.font.family = "Inter";
@@ -1542,6 +1661,7 @@ function buildCorrectButtons() {
     d.correctedEmotion = btn.dataset.emotion;
     d.emotion = btn.dataset.emotion;
     saveDetections();
+    queueSync();
     renderAll();
     showToast("Result corrected to " + EMO_META[btn.dataset.emotion].label + " ✓");
   });
@@ -1607,6 +1727,7 @@ function saveJournalEntry() {
     showToast("Journal entry saved 📖");
   }
   saveJournal();
+  queueSync();
   resetJournalForm();
   renderJournal();
   renderNewPages();
@@ -1724,7 +1845,7 @@ function saveChat() { try { localStorage.setItem(chatKey(), JSON.stringify(chatH
 function appendChat(role, text, save) {
   const log = $("chatLog");
   const msg = { role, text, ts: Date.now() };
-  if (save !== false) { chatHistory.push(msg); saveChat(); }
+  if (save !== false) { chatHistory.push(msg); saveChat(); queueSync(); }
   if (log) {
     const el = document.createElement("div");
     el.className = "chat-msg " + role;
@@ -2128,7 +2249,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (btn.dataset.act === "delete") {
       if (!confirm("Delete this journal entry?")) return;
       journalEntries = journalEntries.filter((e) => e.id !== id);
-      saveJournal(); renderJournal(); renderMonthCalendar();
+      saveJournal(); queueSync(); renderJournal(); renderMonthCalendar();
       showToast("Journal entry deleted.");
     } else if (btn.dataset.act === "edit") {
       editingJournalId = id;
@@ -2184,6 +2305,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!text) { input?.focus(); return; }
     gratitudeEntries.push({ id: "g" + Date.now().toString(36), ts: Date.now(), text });
     saveGratitude();
+    queueSync();
     input.value = "";
     renderGratitude();
     renderAchievements();
@@ -2195,7 +2317,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const btn = ev.target.closest("[data-grat-del]");
     if (!btn) return;
     gratitudeEntries = gratitudeEntries.filter((g) => g.id !== btn.dataset.gratDel);
-    saveGratitude(); renderGratitude(); renderAchievements();
+    saveGratitude(); queueSync(); renderGratitude(); renderAchievements();
   });
   $("breath2Btn")?.addEventListener("click", toggleBreathing2);
   $("medStartBtn")?.addEventListener("click", toggleMeditation);
@@ -2235,11 +2357,19 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   // Settings
-  $("saveProfileBtn")?.addEventListener("click", () => {
+  $("saveProfileBtn")?.addEventListener("click", async () => {
     const name = ($("settingsName")?.value || "").trim();
     const email = (($("settingsEmail")?.value) || "").trim().toLowerCase();
     const msg = $("settingsMsg");
     if (name.length < 2) { if (msg) msg.textContent = "Please enter a name (2+ characters)."; return; }
+    if (currentUser && serverToken) {
+      const pr = await dbFetch("/api/profile", { method: "PUT", body: JSON.stringify({ name, email }) });
+      if (pr.data && pr.data.error) { if (msg) msg.textContent = pr.data.error; return; }
+      if (pr.ok && pr.data && pr.data.user) {
+        currentUser = pr.data.user;
+        try { localStorage.setItem(LS_SESSION, JSON.stringify(currentUser)); } catch (e) {}
+      }
+    }
     if (currentUser) {
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { if (msg) msg.textContent = "Please enter a valid email."; return; }
       const users = getUsers();
@@ -2261,11 +2391,17 @@ document.addEventListener("DOMContentLoaded", () => {
     detections = [];
     stats = { faceScans: 0, scansDate: dayKey(Date.now()) };
     saveDetections(); saveStats();
+    queueSync();
     renderAll();
     showToast("All detections deleted.");
   });
-  $("deleteAccountBtn")?.addEventListener("click", () => {
+  $("deleteAccountBtn")?.addEventListener("click", async () => {
     if (!confirm("Delete your account and ALL associated data (detections, journal, gratitude)? This cannot be undone.")) return;
+    if (serverToken) {
+      await dbFetch("/api/account", { method: "DELETE" }).catch(() => {});
+      serverToken = "";
+      try { localStorage.removeItem("emoVisionServerToken"); } catch (e) {}
+    }
     if (currentUser) saveUsers(getUsers().filter((u) => u.email !== currentUser.email));
     detections = []; journalEntries = []; gratitudeEntries = [];
     stats = { faceScans: 0, scansDate: dayKey(Date.now()) };
@@ -2426,6 +2562,7 @@ function recordActivity(type) {
   activityCounts[type] = (activityCounts[type] || 0) + 1;
   activityLastDay = dayKey(Date.now());
   saveActivities();
+  queueSync();
   renderActivityStats();
 }
 function renderActivityStats() {
@@ -2671,6 +2808,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!confirm("Delete this record?")) return;
     detections = detections.filter((d) => d.id !== btn.dataset.delDet);
     saveDetections();
+    queueSync();
     renderAll();
     showToast("Record deleted.");
   });
