@@ -1,4 +1,6 @@
-# 🔷 EmotionAI — Intelligent Emotion Visualization & Wellbeing Platform
+# 🔷 Emotion Visualization Dashboard
+
+**EmotionAI — Intelligent Emotion Visualization & Wellbeing Platform**
 
 A real-time emotion analytics mini project inspired by modern emotion-AI dashboards (face detection, sentiment analysis, speech emotion and emotion analytics). It combines four ways to detect emotion — **face (webcam)**, **text**, **voice**, and **manual check-in** — into one dashboard with charts, an emotion wheel, journaling, AI insights, and a complete detection log.
 
@@ -53,7 +55,7 @@ See `DEPLOY.md` for VPS/Docker/Render/Railway instructions.
 | File | Purpose |
 |---|---|
 | `index.html` | 15-page app shell: sidebar/topbar, dashboard, check-in (face/text/voice/manual), results, journal, analytics, calendar, insights, assistant, wellness, relaxation, achievements, reports, notifications, settings |
-| `style.css` | Clean EmotionAI design system — dark navy/violet by default, light theme toggle, responsive app shell |
+| `style.css` | Clean app design system — dark navy/violet by default, light theme toggle, responsive app shell |
 | `script.js` | Face detection + demo fallback, lexicon sentiment analyzer, microphone + pretrained wav2vec2 voice model (heuristic fallback), charts, emotion wheel, database sync layer with `localStorage` fallback |
 | `server.js` | Zero-dependency Node server: static hosting + SQLite database API (`/api/*`, `/healthz`) using built-in `node:sqlite` |
 | `package.json` / `Dockerfile` / `DEPLOY.md` | Run/deploy configuration (npm start, Docker image, VPS/Render/Railway guide) |

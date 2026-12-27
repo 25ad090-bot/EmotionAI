@@ -1,6 +1,6 @@
-# Deploying EmotionAI
+# Deploying Emotion Visualization Dashboard
 
-EmotionAI is a static web app (HTML/CSS/JS) with a zero-dependency Node server
+Emotion Visualization Dashboard is a static web app (HTML/CSS/JS) with a zero-dependency Node server
 (`server.js`) for self-hosting. When served by the Node server, the app uses a
 **real SQLite database** (`data/emotionai.db`, created automatically via Node's
 built-in `node:sqlite`): server-side accounts (scrypt-hashed passwords),

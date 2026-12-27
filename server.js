@@ -284,7 +284,7 @@ const server = http.createServer(async (req, res) => {
     let pathname = decodeURIComponent(url.pathname);
 
     if (pathname === "/healthz") {
-      return sendJson(res, 200, { status: "ok", app: "EmotionAI", db: "sqlite", time: new Date().toISOString() });
+      return sendJson(res, 200, { status: "ok", app: "Emotion Visualization Dashboard", db: "sqlite", time: new Date().toISOString() });
     }
     if (pathname.startsWith("/api/")) {
       await handleApi(req, res, url);
@@ -329,5 +329,5 @@ const server = http.createServer(async (req, res) => {
 });
 
 server.listen(PORT, HOST, () => {
-  console.log(`EmotionAI server listening on http://${HOST}:${PORT} (API: /api, health: /healthz, db: ${DB_PATH})`);
+  console.log(`Emotion Visualization Dashboard server listening on http://${HOST}:${PORT} (API: /api, health: /healthz, db: ${DB_PATH})`);
 });
