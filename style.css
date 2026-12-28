@@ -860,3 +860,17 @@ textarea.dark-input { resize: vertical; min-height: 56px; line-height: 1.55; }
   .page-actions { width: 100%; }
   .page-actions .btn { flex: 1; }
 }
+
+/* Twemoji images — realistic, consistent emoji on every device/browser */
+.emoji-img {
+  width: 1em;
+  height: 1em;
+  display: inline-block;
+  vertical-align: -0.12em;
+  margin: 0 0.06em;
+  pointer-events: none;
+}
+.brand-icon .emoji-img, .side-ico .emoji-img { margin: 0; vertical-align: middle; }
+.kpi-ico .emoji-img, .chip-emoji .emoji-img, .ph-face .emoji-img,
+.result-emoji .emoji-img, .dl-ico .emoji-img, .mt-ico .emoji-img,
+.b-ico .emoji-img, .ach-ico .emoji-img { margin: 0; vertical-align: middle; }

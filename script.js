@@ -1281,6 +1281,34 @@ function tickClock() {
   if (td) td.textContent = now.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric", year: "numeric" });
 }
 
+/* ===== Realistic emoji rendering (Twemoji images, consistent on every device) ===== */
+let emojiBusy = false;
+function enhanceEmojis(root) {
+  if (typeof twemoji === "undefined" || !root) return;
+  emojiBusy = true;
+  try { twemoji.parse(root, { folder: "svg", ext: ".svg", className: "emoji-img" }); } catch (e) {}
+  emojiBusy = false;
+}
+function initEmojiEnhancer() {
+  if (typeof twemoji === "undefined") return;
+  enhanceEmojis(document.body);
+  const observer = new MutationObserver((mutations) => {
+    if (emojiBusy) return;
+    const nodes = new Set();
+    mutations.forEach((m) => {
+      m.addedNodes.forEach((n) => {
+        if (n.nodeType === 1) nodes.add(n);
+        else if (n.nodeType === 3 && n.parentElement) nodes.add(n.parentElement);
+      });
+      if (m.type === "characterData" && m.target.parentElement) nodes.add(m.target.parentElement);
+    });
+    nodes.forEach((n) => {
+      if (!n.closest || !n.closest("script, style, textarea, input, select, code")) enhanceEmojis(n);
+    });
+  });
+  observer.observe(document.body, { childList: true, subtree: true, characterData: true });
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   loadAll();
   migrateLegacy();
@@ -1294,6 +1322,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
   renderProbabilities(null);
   renderAll();
+  initEmojiEnhancer();
   tickClock();
   setInterval(tickClock, 1000);
 
