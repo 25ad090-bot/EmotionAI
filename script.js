@@ -1137,6 +1137,15 @@ function renderAuthState() {
   const topName = $("topUserName"), topAvatar = $("topAvatar");
   if (topName) topName.textContent = loggedIn ? currentUser.name : "Guest";
   if (topAvatar) topAvatar.textContent = loggedIn ? (currentUser.name || "?").charAt(0).toUpperCase() : "?";
+  const menuName = $("menuUserName"), menuEmail = $("menuUserEmail"), menuAvatar = $("menuAvatar");
+  if (menuName) menuName.textContent = loggedIn ? currentUser.name : "Guest";
+  if (menuEmail) menuEmail.textContent = loggedIn ? currentUser.email : guestMode ? "Browsing as guest" : "Not signed in";
+  if (menuAvatar) menuAvatar.textContent = loggedIn ? (currentUser.name || "?").charAt(0).toUpperCase() : "?";
+  $("topMenuSignOut")?.classList.toggle("hidden", !loggedIn);
+  $("topMenuLogin")?.classList.toggle("hidden", loggedIn);
+  $("topMenuSettings")?.classList.toggle("hidden", !loggedIn);
+  $("settingsSignOutBtn")?.classList.toggle("hidden", !loggedIn);
+  if (!loggedIn) $("topUserMenu")?.classList.add("hidden");
   const close = $("authCloseBtn");
   if (close) close.classList.toggle("hidden", !(loggedIn || guestMode));
 }
@@ -2216,9 +2225,26 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // App topbar: notifications, profile shortcut, and working page search
   $("topNotifBtn")?.addEventListener("click", () => showView("notifications"));
-  $("topUserBtn")?.addEventListener("click", () => {
-    if (currentUser) showView("settings"); else showAuth("login");
+  const closeUserMenu = () => {
+    $("topUserMenu")?.classList.add("hidden");
+    $("topUserBtn")?.setAttribute("aria-expanded", "false");
+  };
+  $("topUserBtn")?.addEventListener("click", (ev) => {
+    ev.stopPropagation();
+    if (!currentUser && !guestMode) { showAuth("login"); return; }
+    const menu = $("topUserMenu");
+    if (!menu) return;
+    const opening = menu.classList.contains("hidden");
+    menu.classList.toggle("hidden", !opening);
+    $("topUserBtn")?.setAttribute("aria-expanded", opening ? "true" : "false");
   });
+  document.addEventListener("click", (ev) => {
+    if (!ev.target.closest(".user-menu-wrap")) closeUserMenu();
+  });
+  $("topMenuSettings")?.addEventListener("click", () => { closeUserMenu(); showView("settings"); });
+  $("topMenuLogin")?.addEventListener("click", () => { closeUserMenu(); showAuth("login"); });
+  $("topMenuSignOut")?.addEventListener("click", () => { closeUserMenu(); signOut(); });
+  $("settingsSignOutBtn")?.addEventListener("click", () => signOut());
   const searchInput = $("globalSearch"), searchBox = $("searchResults");
   const pageIndex = [
     { view: "dashboard", label: "Dashboard", keys: "home overview stats today" },

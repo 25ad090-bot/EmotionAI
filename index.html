@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Emotion Visualization Dashboard</title>
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="style.css?v=20261228-emotionai-menu" />
 </head>
 <body>
   <div class="app-layout">
@@ -64,9 +64,20 @@
         <div class="topbar-actions">
           <span class="saved-pill streak-pill" id="streakPill">🔥 No streak yet</span>
           <button type="button" class="icon-btn topbar-bell" id="topNotifBtn" aria-label="Open notifications">🔔<span class="topbar-badge hidden" id="topNotifBadge">0</span></button>
-          <button type="button" class="user-chip-btn" id="topUserBtn" aria-label="Open profile settings">
-            <span class="avatar" id="topAvatar">?</span><span id="topUserName">Guest</span>
-          </button>
+          <div class="user-menu-wrap">
+            <button type="button" class="user-chip-btn" id="topUserBtn" aria-label="Open account menu" aria-haspopup="menu" aria-expanded="false">
+              <span class="avatar" id="topAvatar">?</span><span id="topUserName">Guest</span><span class="user-caret" aria-hidden="true">▾</span>
+            </button>
+            <div class="user-menu hidden" id="topUserMenu" role="menu">
+              <div class="user-menu-head">
+                <span class="avatar" id="menuAvatar">?</span>
+                <div><strong id="menuUserName">Guest</strong><small id="menuUserEmail">Not signed in</small></div>
+              </div>
+              <button type="button" class="user-menu-item" id="topMenuSettings">⚙️ Profile &amp; Settings</button>
+              <button type="button" class="user-menu-item" id="topMenuLogin">🔐 Log in / Sign up</button>
+              <button type="button" class="user-menu-item danger" id="topMenuSignOut">↩ Sign out</button>
+            </div>
+          </div>
           <button class="icon-btn" id="refreshBtn" type="button" title="Refresh data" aria-label="Refresh data">⟳</button>
         </div>
       </header>
@@ -697,6 +708,7 @@
           <label class="field-label" for="settingsEmail">Email</label>
           <input class="dark-input" id="settingsEmail" type="email" />
           <div class="btn-row form-actions"><button class="btn primary" id="saveProfileBtn" type="button">Save profile</button></div>
+          <div class="btn-row form-actions"><button class="btn ghost danger-btn2 hidden" id="settingsSignOutBtn" type="button">↩ Sign out</button></div>
           <p class="fine-print" id="settingsMsg"></p>
         </article>
         <article class="card">
@@ -817,6 +829,6 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/twemoji@14.0.2/dist/twemoji.min.js"></script>
-  <script src="script.js"></script>
+  <script src="script.js?v=20261228-emotionai-menu"></script>
 </body>
 </html>
