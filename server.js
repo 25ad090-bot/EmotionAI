@@ -257,6 +257,34 @@ async function handleApi(req, res, url) {
     return sendJson(res, 200, { token: createSession(user.id), user: publicUser(user) });
   }
 
+  if (route === "/api/google-access" && req.method === "POST") {
+    // Verify an OAuth access token (popup flow fallback when One Tap/FedCM is unavailable).
+    const { accessToken, clientId } = await readBody(req);
+    if (!accessToken) return sendJson(res, 400, { error: "Missing Google access token." });
+    const expectedAud = process.env.GOOGLE_CLIENT_ID || String(clientId || "").trim() || DEFAULT_GOOGLE_CLIENT_ID;
+    if (!expectedAud) return sendJson(res, 500, { error: "Google sign-in is not configured on the server (GOOGLE_CLIENT_ID missing)." });
+    let info, profile;
+    try {
+      const tr = await fetch(`https://oauth2.googleapis.com/tokeninfo?access_token=${encodeURIComponent(String(accessToken))}`);
+      info = await tr.json();
+      if (!tr.ok) return sendJson(res, 401, { error: "Invalid Google access token." });
+      if (info.aud !== expectedAud) return sendJson(res, 401, { error: "Google credential is for a different app." });
+      const ur = await fetch("https://openidconnect.googleapis.com/v1/userinfo", { headers: { Authorization: `Bearer ${accessToken}` } });
+      profile = await ur.json();
+      if (!ur.ok || !profile.email) return sendJson(res, 401, { error: "Could not fetch Google profile." });
+    } catch (e) {
+      return sendJson(res, 502, { error: "Could not verify Google access token." });
+    }
+    const email = String(profile.email).toLowerCase();
+    const name = String(profile.name || email.split("@")[0]).slice(0, 60);
+    let user = db.prepare("SELECT * FROM users WHERE email = ?").get(email);
+    if (!user) {
+      const inf = db.prepare("INSERT INTO users (name, email, pass, created_at) VALUES (?, ?, ?, ?)").run(name, email, "GOOGLE_ACCOUNT", Date.now());
+      user = db.prepare("SELECT * FROM users WHERE id = ?").get(inf.lastInsertRowid);
+    }
+    return sendJson(res, 200, { token: createSession(user.id), user: publicUser(user) });
+  }
+
   const user = userFromRequest(req);
   if (!user) return sendJson(res, 401, { error: "Not signed in." });
 

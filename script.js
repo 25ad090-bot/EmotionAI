@@ -1495,6 +1495,21 @@ function initGoogleSignIn() {
   }
   google.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, callback: handleGoogleCredential });
   googleReady = true;
+  renderGoogleButton();
+}
+let googleButtonRendered = false;
+function renderGoogleButton() {
+  if (googleButtonRendered) return;
+  const container = $("googleRenderBtn");
+  if (!container || typeof google === "undefined" || !google.accounts || !google.accounts.id || !google.accounts.id.renderButton) return;
+  try {
+    container.classList.remove("hidden");
+    google.accounts.id.renderButton(container, { theme: "outline", text: "continue_with", shape: "pill", size: "large", width: 400, logo_alignment: "left" });
+    googleButtonRendered = true;
+    $("googleBtn")?.classList.add("hidden");
+  } catch (e) {
+    container.classList.add("hidden");
+  }
 }
 async function handleGoogleCredential(resp) {
   const r = await dbFetch("/api/google", { method: "POST", body: JSON.stringify({ credential: resp.credential, clientId: GOOGLE_CLIENT_ID }) });
@@ -1509,6 +1524,43 @@ async function handleGoogleCredential(resp) {
   if (r.data && r.data.error) setAuthError(r.data.error);
   else setAuthError("Google sign-in needs the Node server API (not available on static hosting) — use email or demo login here, or run the server (npm start).");
 }
+let googleTokenClient = null;
+function launchGooglePopup() {
+  try {
+    if (!googleTokenClient) {
+      googleTokenClient = google.accounts.oauth2.initTokenClient({
+        client_id: GOOGLE_CLIENT_ID,
+        scope: "openid email profile",
+        callback: async (resp) => {
+          if (!resp || resp.error) {
+            showAuthForm();
+            setAuthError("Google popup didn't complete (" + ((resp && resp.error) || "no response") + "). Add http://localhost:3000 and https://25ad090-bot.github.io as Authorized JavaScript origins for this Client ID, then try again — or use email/demo below.");
+            return;
+          }
+          const r = await dbFetch("/api/google-access", { method: "POST", body: JSON.stringify({ accessToken: resp.access_token, clientId: GOOGLE_CLIENT_ID }) });
+          if (r.data && r.data.user && r.data.token) {
+            serverToken = r.data.token;
+            try { localStorage.setItem("emoVisionServerToken", serverToken); } catch (e) {}
+            serverOnline = true;
+            startSession(r.data.user);
+            return;
+          }
+          showAuthForm();
+          if (r.data && r.data.error) setAuthError(r.data.error);
+          else setAuthError("Google sign-in needs the Node server API (not available on static hosting) — use email or demo login here, or run the server (npm start).");
+        },
+        error_callback: (err) => {
+          showAuthForm();
+          setAuthError("Google popup was blocked or failed (" + ((err && err.type) || "error") + "). Allow popups for this site, add http://localhost:3000 and https://25ad090-bot.github.io as Authorized JavaScript origins for this Client ID, then try again.");
+        },
+      });
+    }
+    googleTokenClient.requestAccessToken({ prompt: "select_account" });
+  } catch (e) {
+    showAuthForm();
+    setAuthError("Google popup couldn't start. Add http://localhost:3000 and https://25ad090-bot.github.io as Authorized JavaScript origins for this Client ID, then try again.");
+  }
+}
 function startGoogleSignIn() {
   if (!GOOGLE_CLIENT_ID) {
     showAuthForm();
@@ -1521,15 +1573,21 @@ function startGoogleSignIn() {
   }
   initGoogleSignIn();
   if (googleReady && google.accounts && google.accounts.id) {
+    let popupTried = false;
+    const fallbackPopup = () => {
+      if (popupTried) return;
+      popupTried = true;
+      launchGooglePopup();
+    };
     google.accounts.id.prompt((notification) => {
       const safeReason = (fn) => { try { return fn ? fn() : "unknown"; } catch (e) { return "unknown"; } };
       if (notification.isNotDisplayed()) {
-        showAuthForm();
-        setAuthError("Google prompt was not displayed (" + safeReason(() => notification.getNotDisplayedReason()) + "). Add http://localhost:3000 and https://25ad090-bot.github.io as Authorized JavaScript origins for this Client ID in Google Cloud Console.");
+        console.warn("Google One Tap not displayed:", safeReason(() => notification.getNotDisplayedReason()));
+        fallbackPopup();
       }
       if (notification.isSkippedMoment && notification.isSkippedMoment()) {
-        showAuthForm();
-        setAuthError("Google sign-in was skipped (" + safeReason(() => notification.getSkippedMomentReason()) + "). Open this page in a regular Chrome window and tap Continue with Google again — or use email/demo below meanwhile.");
+        console.warn("Google One Tap skipped:", safeReason(() => notification.getSkippedMomentReason()));
+        fallbackPopup();
       }
     });
   } else {

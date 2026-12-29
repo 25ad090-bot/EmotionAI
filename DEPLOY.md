@@ -79,6 +79,10 @@ Uses Google Identity Services + server-side token verification
    OAuth client ID** (Application type: **Web application**).
 2. Under **Authorized JavaScript origins** add your origins, e.g.
    `http://localhost:3000` and `https://25ad090-bot.github.io`.
+
+   If Google shows “Access blocked: no registered origin (Error 401:
+   invalid_client)”, that exact origin is missing for this Client ID — add it,
+   Save, wait a few minutes for propagation, hard-refresh (Ctrl+F5), and try again.
 3. On the login page, tap **Continue with Google** → paste the Client ID into
    the one-time setup box → **Save** (stored in that browser and sent with the
    credential; the server verifies the token audience matches it). For a shared
@@ -95,6 +99,13 @@ Until a Client ID is configured, the login page also offers a clearly labeled
 **demo** Google continue (any Gmail address, unverified, local-only) so the flow
 can be demonstrated; verified Google login activates automatically once the ID
 is saved in the setup box.
+
+If the One Tap prompt is unavailable (e.g. FedCM disabled), the button
+automatically falls back to Google's OAuth **popup account chooser**
+(`initTokenClient`, scope `openid email profile`); the server verifies the
+access token via Google `tokeninfo` + `userinfo` (`POST /api/google-access`)
+and checks the audience matches the configured Client ID. Popups must be
+allowed for the site, and the origins in step 2 must be authorized.
 
 ## Database
 
