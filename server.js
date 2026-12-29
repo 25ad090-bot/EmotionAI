@@ -21,6 +21,7 @@ const ROOT = __dirname;
 const PORT = Number(process.env.PORT || 8080);
 const HOST = process.env.HOST || "0.0.0.0";
 const DB_PATH = process.env.DB_PATH || path.join(ROOT, "data", "emotionai.db");
+const DEFAULT_GOOGLE_CLIENT_ID = "518995834722-l9c3atg5iuricumhb5ffal6pbm7rop8b.apps.googleusercontent.com";
 
 /* ================= Database ================= */
 fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });
@@ -228,6 +229,32 @@ async function handleApi(req, res, url) {
     db.prepare("UPDATE users SET pass = ? WHERE id = ?").run(hashPassword(String(password)), user.id);
     db.prepare("DELETE FROM sessions WHERE user_id = ?").run(user.id);
     return sendJson(res, 200, { ok: true });
+  }
+
+  if (route === "/api/google" && req.method === "POST") {
+    // Verify a Google ID token (Google Identity Services) and start a session.
+    const { credential, clientId } = await readBody(req);
+    if (!credential) return sendJson(res, 400, { error: "Missing Google credential." });
+    const expectedAud = process.env.GOOGLE_CLIENT_ID || String(clientId || "").trim() || DEFAULT_GOOGLE_CLIENT_ID;
+    if (!expectedAud) return sendJson(res, 500, { error: "Google sign-in is not configured on the server (GOOGLE_CLIENT_ID missing)." });
+    let info;
+    try {
+      const vr = await fetch(`https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(String(credential))}`);
+      info = await vr.json();
+      if (!vr.ok) return sendJson(res, 401, { error: "Invalid Google credential." });
+    } catch (e) {
+      return sendJson(res, 502, { error: "Could not verify Google credential." });
+    }
+    if (info.aud !== expectedAud) return sendJson(res, 401, { error: "Google credential is for a different app." });
+    if (!info.email || info.email_verified === false || info.email_verified === "false") return sendJson(res, 401, { error: "Google email is not verified." });
+    const email = String(info.email).toLowerCase();
+    const name = String(info.name || email.split("@")[0]).slice(0, 60);
+    let user = db.prepare("SELECT * FROM users WHERE email = ?").get(email);
+    if (!user) {
+      const inf = db.prepare("INSERT INTO users (name, email, pass, created_at) VALUES (?, ?, ?, ?)").run(name, email, "GOOGLE_ACCOUNT", Date.now());
+      user = db.prepare("SELECT * FROM users WHERE id = ?").get(inf.lastInsertRowid);
+    }
+    return sendJson(res, 200, { token: createSession(user.id), user: publicUser(user) });
   }
 
   const user = userFromRequest(req);

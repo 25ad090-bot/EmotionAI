@@ -70,6 +70,32 @@ docker run -d --name emotionai -p 8080:8080 --restart unless-stopped emotionai
 3. Build command: *(none needed)* · Start command: `npm start`
 4. The platform injects `PORT` automatically; the server binds `0.0.0.0:$PORT`.
 
+## Google sign-in (Continue with Google)
+
+Uses Google Identity Services + server-side token verification
+(`POST /api/google`). Any Google account can sign in once configured:
+
+1. Google Cloud Console → **APIs & Services → Credentials → Create credentials →
+   OAuth client ID** (Application type: **Web application**).
+2. Under **Authorized JavaScript origins** add your origins, e.g.
+   `http://localhost:3000` and `https://25ad090-bot.github.io`.
+3. On the login page, tap **Continue with Google** → paste the Client ID into
+   the one-time setup box → **Save** (stored in that browser and sent with the
+   credential; the server verifies the token audience matches it). For a shared
+   deployment, also set the server env `GOOGLE_CLIENT_ID=xxxx.apps.googleusercontent.com`
+   (it takes precedence when present).
+4. Restart the server (`npm start`) and redeploy the frontend.
+
+Until a Client ID is configured, the button explains the setup and the
+email/demo/guest flows keep working. Google users are stored like normal
+accounts (name/email from Google, sessions synced as usual); on static
+hosting without the Node API, Google sign-in needs the server at `POST /api/google`.
+
+Until a Client ID is configured, the login page also offers a clearly labeled
+**demo** Google continue (any Gmail address, unverified, local-only) so the flow
+can be demonstrated; verified Google login activates automatically once the ID
+is saved in the setup box.
+
 ## Database
 
 - File: `data/emotionai.db` (SQLite, WAL mode). Override with `DB_PATH=/path/to/db.sqlite`.

@@ -1424,10 +1424,22 @@ function syncAuthIdentity() {
   updateCheckinGreet();
 }
 function hideAuth() { $("authOverlay")?.classList.add("hidden"); }
+function showAuthForm() { $("authFormWrap")?.classList.remove("hidden"); }
 function showAuth(mode) {
   $("authOverlay")?.classList.remove("hidden");
-  switchAuthTab(mode || "login");
   renderAuthState();
+  if (mode === "signup" || mode === "reset") {
+    showAuthForm();
+    switchAuthTab(mode);
+  } else {
+    // Landing state (like the sample): headline + Google/Email choices, form hidden
+    $("authFormWrap")?.classList.add("hidden");
+    const t = $("authTitle");
+    if (t) t.textContent = "Understand yourself better.";
+    const s = $("authSub");
+    if (s) s.textContent = "Discover your emotions, build emotional awareness, and grow into a better version of yourself.";
+    setAuthError("");
+  }
 }
 function setAuthError(msg) {
   const el = $("authError");
@@ -1465,6 +1477,69 @@ function startSession(user) {
   hideAuth();
   location.reload(); // reload so per-user data (detections/journal/chat) loads for this account
 }
+/* ===== Google sign-in (Google Identity Services + server verification) =====
+   One-time setup (see DEPLOY.md “Google sign-in”):
+   1) Create a Web OAuth client ID in Google Cloud Console.
+   2) Paste it into the setup box on the login page (saved in this browser)
+      and/or set GOOGLE_CLIENT_ID env on the server.
+   Until then the button explains the setup instead of faking a login. */
+let GOOGLE_CLIENT_ID = "518995834722-l9c3atg5iuricumhb5ffal6pbm7rop8b.apps.googleusercontent.com";
+try { const savedGoogleId = localStorage.getItem("emoVisionGoogleClientId"); if (savedGoogleId) GOOGLE_CLIENT_ID = savedGoogleId; } catch (e) {}
+let googleReady = false;
+let googleInitTries = 0;
+function initGoogleSignIn() {
+  if (!GOOGLE_CLIENT_ID || googleReady) return;
+  if (typeof google === "undefined" || !google.accounts || !google.accounts.id) {
+    if (++googleInitTries < 24) setTimeout(initGoogleSignIn, 500);
+    return;
+  }
+  google.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, callback: handleGoogleCredential });
+  googleReady = true;
+}
+async function handleGoogleCredential(resp) {
+  const r = await dbFetch("/api/google", { method: "POST", body: JSON.stringify({ credential: resp.credential, clientId: GOOGLE_CLIENT_ID }) });
+  if (r.data && r.data.user && r.data.token) {
+    serverToken = r.data.token;
+    try { localStorage.setItem("emoVisionServerToken", serverToken); } catch (e) {}
+    serverOnline = true;
+    startSession(r.data.user);
+    return;
+  }
+  showAuthForm();
+  if (r.data && r.data.error) setAuthError(r.data.error);
+  else setAuthError("Google sign-in needs the Node server API (not available on static hosting) — use email or demo login here, or run the server (npm start).");
+}
+function startGoogleSignIn() {
+  if (!GOOGLE_CLIENT_ID) {
+    showAuthForm();
+    $("googleSetup")?.classList.remove("hidden");
+    $("googleDemoBox")?.classList.remove("hidden");
+    const input = $("googleClientIdInput");
+    if (input) { input.value = GOOGLE_CLIENT_ID || ""; }
+    setAuthError("Add your free Google Client ID in the setup box (one-time) for verified Google login — or use the demo continue below meanwhile.");
+    return;
+  }
+  initGoogleSignIn();
+  if (googleReady && google.accounts && google.accounts.id) {
+    google.accounts.id.prompt((notification) => {
+      const safeReason = (fn) => { try { return fn ? fn() : "unknown"; } catch (e) { return "unknown"; } };
+      if (notification.isNotDisplayed()) {
+        showAuthForm();
+        setAuthError("Google prompt was not displayed (" + safeReason(() => notification.getNotDisplayedReason()) + "). Add http://localhost:3000 and https://25ad090-bot.github.io as Authorized JavaScript origins for this Client ID in Google Cloud Console.");
+      }
+      if (notification.isSkippedMoment && notification.isSkippedMoment()) {
+        showAuthForm();
+        setAuthError("Google sign-in was skipped (" + safeReason(() => notification.getSkippedMomentReason()) + "). Open this page in a regular Chrome window and tap Continue with Google again — or use email/demo below meanwhile.");
+      }
+    });
+  } else {
+    showAuthForm();
+    setAuthError("Google sign-in is still loading — try again in a moment.");
+  }
+}
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initGoogleSignIn);
+else initGoogleSignIn();
+
 async function handleAuthSubmit(ev) {
   ev.preventDefault();
   const email = (($("authEmail")?.value) || "").trim().toLowerCase();
@@ -1640,6 +1715,52 @@ document.addEventListener("DOMContentLoaded", () => {
   $("tabSignup")?.addEventListener("click", () => switchAuthTab("signup"));
   $("authForm")?.addEventListener("submit", handleAuthSubmit);
   $("demoLoginBtn")?.addEventListener("click", demoLogin);
+  $("googleBtn")?.addEventListener("click", startGoogleSignIn);
+  const googleDemoContinue = () => {
+    const name = ($("googleDemoName")?.value || "").trim();
+    const email = (($("googleDemoEmail")?.value || "").trim().toLowerCase());
+    if (name.length < 2) { setAuthError("Enter your name for demo Google continue."); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !/@(gmail\.com|googlemail\.com)$/.test(email)) {
+      setAuthError("Demo mode needs a Gmail address (@gmail.com). For school/work Google accounts, add your Client ID in the setup box above.");
+      return;
+    }
+    const users = getUsers();
+    let user = users.find((u) => u.email === email);
+    if (!user) {
+      user = { name, email, pass: hashPassword(email + ":" + Math.random().toString(36).slice(2)), provider: "google-demo", createdAt: Date.now() };
+      users.push(user);
+      saveUsers(users);
+    }
+    showToast("Continuing with Google (demo, unverified)…");
+    startSession(user);
+  };
+  $("googleDemoContinue")?.addEventListener("click", googleDemoContinue);
+  $("googleDemoEmail")?.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); googleDemoContinue(); } });
+  const saveGoogleClientId = () => {
+    const input = $("googleClientIdInput");
+    const v = (input?.value || "").trim();
+    if (!v.endsWith(".apps.googleusercontent.com")) { setAuthError("That doesn't look like a Google Client ID (it should end with .apps.googleusercontent.com)."); return; }
+    GOOGLE_CLIENT_ID = v;
+    try { localStorage.setItem("emoVisionGoogleClientId", v); } catch (e) {}
+    googleReady = false;
+    googleInitTries = 0;
+    initGoogleSignIn();
+    $("googleSetup")?.classList.add("hidden");
+    setAuthError("");
+    showToast("Google Client ID saved ✓ Now tap Continue with Google");
+  };
+  $("saveGoogleClientIdBtn")?.addEventListener("click", saveGoogleClientId);
+  $("googleClientIdInput")?.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); saveGoogleClientId(); } });
+  $("emailToggleBtn")?.addEventListener("click", () => {
+    showAuthForm();
+    switchAuthTab("login");
+    setTimeout(() => $("authEmail")?.focus(), 60);
+  });
+  $("createAccountLink")?.addEventListener("click", () => {
+    showAuthForm();
+    switchAuthTab("signup");
+    setTimeout(() => $("authName")?.focus(), 60);
+  });
   $("forgotBtn")?.addEventListener("click", () => switchAuthTab("reset"));
   $("guestBtn")?.addEventListener("click", () => {
     guestMode = true;
