@@ -264,6 +264,15 @@
           <span class="scan-count" id="scanCountLabel">Scans: 0</span>
         </div>
         <p class="fine-print" id="modelNote">Face model: face-api.js (loaded from CDN — needs internet). If the camera or model is unavailable, a clearly-labeled simulation mode starts instead.</p>
+        <div class="face-session-panel">
+          <div class="fs-head"><strong>🎬 Face Emotion Session</strong><span class="status-pill" id="fsStatus">No session</span></div>
+          <div class="fs-live" id="fsLive">Start the camera — every emotion movement during the session is tracked, stored, and analysed into a report when you stop.</div>
+          <div class="fs-actions">
+            <button class="btn teal small hidden" id="faceReportBtn" type="button">📄 Generate session report</button>
+          </div>
+          <h4 class="fs-sub">Past sessions</h4>
+          <ul id="faceSessionList" class="dash-list"></ul>
+        </div>
       </article>
 
       <article class="card">
@@ -274,6 +283,26 @@
         <div id="probList"></div>
         <div class="tip-box">💡 <strong>Tip:</strong> Ensure good lighting and face the camera directly for best results. Probabilities update live while the camera is running.</div>
       </article>
+    </section>
+
+    <!-- Face session report (stored movements → analysis) -->
+    <section class="card face-report-card hidden" id="faceReportSection" data-view="checkin">
+      <div class="card-head">
+        <h3 class="card-title">🎬 Face Emotion Session Report</h3>
+        <div class="log-tools">
+          <button class="btn ghost small" id="faceCsvBtn" type="button">⬇ Segments CSV</button>
+          <button class="btn primary small" id="facePdfBtn" type="button">📄 Print / PDF report</button>
+        </div>
+      </div>
+      <div id="faceReportSummary"></div>
+      <div id="faceSegmentTimeline" class="fs-timeline"></div>
+      <div class="table-wrap">
+        <table class="log-table fs-table">
+          <thead><tr><th>#</th><th>Started</th><th>Emotion</th><th>Duration</th><th>Share</th><th>Peak confidence</th><th>Avg movement</th></tr></thead>
+          <tbody id="faceSegmentBody"></tbody>
+        </table>
+      </div>
+      <p class="fine-print">Movements = average facial-landmark displacement per analysed frame (pixels). Segments are also saved as regular face detections in your history and analytics.</p>
     </section>
 
     <!-- Text sentiment + voice -->

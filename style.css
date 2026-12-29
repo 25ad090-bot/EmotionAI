@@ -900,3 +900,28 @@ textarea.dark-input { resize: vertical; min-height: 56px; line-height: 1.55; }
 .user-menu-item:hover { background: var(--soft); color: var(--text); }
 .user-menu-item.danger { color: var(--danger); }
 .user-menu-item.danger:hover { background: var(--danger-bg); }
+
+/* Face emotion session tracking + report */
+.face-session-panel {
+  margin-top: 16px; border: 1px solid var(--border); border-radius: 14px;
+  background: var(--soft); padding: 14px 16px;
+}
+.fs-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+.fs-head strong { font-size: 14px; }
+.fs-live { font-size: 13px; color: var(--muted); line-height: 1.6; }
+.fs-live strong { color: var(--text); }
+.fs-actions { margin-top: 10px; }
+.fs-sub { margin: 16px 0 4px; font-size: 13px; color: var(--text-2); }
+.face-report-card { margin-bottom: 14px; scroll-margin-top: 84px; }
+.fs-summary { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 6px; }
+.fs-chip {
+  background: var(--soft); border: 1px solid var(--border); border-radius: 999px;
+  padding: 6px 13px; font-size: 12.5px; font-weight: 600; color: var(--text-2);
+}
+.fs-chip strong { color: var(--text); }
+.fs-timeline {
+  display: flex; height: 26px; border-radius: 10px; overflow: hidden;
+  border: 1px solid var(--border); margin: 12px 0 16px; background: var(--soft);
+}
+.fs-timeline i { display: block; height: 100%; min-width: 3px; }
+.fs-table { min-width: 680px; }

@@ -147,7 +147,7 @@ function replaceSyncData(userId, payload) {
     const insG = db.prepare("INSERT OR REPLACE INTO gratitude_entries (id, user_id, ts, text) VALUES (?, ?, ?, ?)");
     gratitude.forEach((g) => insG.run(String(g.id), userId, Number(g.ts) || Date.now(), String(g.text || "")));
     const insS = db.prepare("INSERT OR REPLACE INTO user_state (user_id, key, value) VALUES (?, ?, ?)");
-    ["chat", "activities", "prefs", "stats"].forEach((key) => {
+    ["chat", "activities", "prefs", "stats", "faceSessions"].forEach((key) => {
       if (state[key] !== undefined) insS.run(userId, key, JSON.stringify(state[key]).slice(0, 300000));
     });
     db.exec("COMMIT");

@@ -327,6 +327,7 @@ function renderAll() {
   renderRecentText();
   renderCheckinExtras();
   renderNewPages();
+  if (typeof renderFaceSessionUI === "function") renderFaceSessionUI();
 }
 
 /* ================= Live face detection ================= */
@@ -378,6 +379,7 @@ async function startCamera() {
   $("camHint").textContent = "Position your face in the camera view for emotion detection";
   $("stopCamBtn").disabled = false;
   camTimer = setInterval(analyzeFrame, 750);
+  startFaceSession("live");
 }
 
 async function analyzeFrame() {
@@ -403,6 +405,15 @@ async function analyzeFrame() {
       neutral: raw.neutral, happy: raw.happy, sad: raw.sad, angry: raw.angry,
       fear: raw.fearful, surprise: raw.surprised, disgust: raw.disgusted,
     });
+    // facial movement intensity: mean landmark displacement vs previous frame (pixels/frame)
+    let movement = 0;
+    const pts = det.landmarks && det.landmarks.positions;
+    if (pts && prevLandmarks && pts.length === prevLandmarks.length) {
+      let sum = 0;
+      pts.forEach((p, i) => { const q = prevLandmarks[i]; sum += Math.hypot(p.x - q.x, p.y - q.y); });
+      movement = sum / pts.length;
+    }
+    if (pts) prevLandmarks = pts.map((p) => ({ x: p.x, y: p.y }));
     // position the overlay box (video is mirrored + object-fit: cover)
     // chained result shape: det.detection.box (det.box is undefined in face-api 0.22.2)
     const box = det.box || (det.detection && det.detection.box);
@@ -426,6 +437,7 @@ async function analyzeFrame() {
       lastFaceEmotion = dom.emotion;
       addDetection("face", scores, "Face scan · " + Math.round(dom.confidence * 100) + "% " + EMO_META[dom.emotion].label);
     }
+    trackFaceEmotion(dom.emotion, dom.confidence, movement);
   } catch (e) { /* transient frame errors are ignored */ } finally { camBusy = false; }
 }
 
@@ -460,12 +472,15 @@ function startDemo(reason) {
       lastFaceEmotion = dom.emotion;
       addDetection("face", demoScores, "Demo simulation · " + Math.round(dom.confidence * 100) + "% " + EMO_META[dom.emotion].label);
     }
+    trackFaceEmotion(dom.emotion, dom.confidence, 0);
   }, 1400);
+  startFaceSession("demo");
 }
 
 function stopCamera() {
   if (camTimer) clearInterval(camTimer);
   camTimer = null;
+  finalizeFaceSession();
   if (camStream) { camStream.getTracks().forEach((t) => t.stop()); camStream = null; }
   video.srcObject = null;
   video.style.display = "none";
@@ -482,6 +497,257 @@ function stopCamera() {
   $("stopCamBtn").disabled = true;
   renderProbabilities(null);
 }
+
+/* ===== Face emotion sessions: movement tracking → storage → analysis → report ===== */
+let faceSessions = [];
+let faceSession = null;
+let prevLandmarks = null;
+let fsTimer = null;
+let currentFaceReportId = null;
+
+function faceSessionsKey() { return "emoVisionFaceSessionsV1:" + storageUserId(); }
+function loadFaceSessions() {
+  try { faceSessions = JSON.parse(localStorage.getItem(faceSessionsKey())) || []; } catch (e) { faceSessions = []; }
+  if (!Array.isArray(faceSessions)) faceSessions = [];
+}
+function saveFaceSessions(skipSync) {
+  try { localStorage.setItem(faceSessionsKey(), JSON.stringify(faceSessions.slice(-20))); } catch (e) {}
+  if (!skipSync) queueSync();
+}
+function fmtDur(ms) {
+  const s = Math.max(0, Math.round(ms / 1000));
+  return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+}
+function startFaceSession(mode) {
+  if (faceSession) finalizeFaceSession();
+  faceSession = {
+    id: "fs" + Date.now().toString(36), startedAt: Date.now(), mode: mode || "live",
+    segments: [], current: null, changes: 0, moveSum: 0, moveSamples: 0, peakMoveFrame: 0,
+  };
+  prevLandmarks = null;
+  if (fsTimer) clearInterval(fsTimer);
+  fsTimer = setInterval(updateFaceSessionLive, 1000);
+  updateFaceSessionLive();
+}
+function trackFaceEmotion(emotion, confidence, movement) {
+  if (!faceSession) return;
+  const now = Date.now();
+  const mv = Number(movement) || 0;
+  faceSession.moveSum += mv;
+  faceSession.moveSamples += 1;
+  faceSession.peakMoveFrame = Math.max(faceSession.peakMoveFrame || 0, mv);
+  const cur = faceSession.current;
+  if (cur && cur.emotion === emotion) {
+    cur.peak = Math.max(cur.peak || 0, confidence || 0);
+    cur.moveSum += mv;
+    cur.moveSamples += 1;
+    return;
+  }
+  if (cur) {
+    cur.endedAt = now;
+    cur.duration = now - cur.startedAt;
+    cur.avgMovement = cur.moveSamples ? cur.moveSum / cur.moveSamples : 0;
+    faceSession.segments.push(cur);
+    faceSession.changes += 1;
+  }
+  faceSession.current = { emotion, startedAt: now, endedAt: null, duration: 0, peak: confidence || 0, moveSum: mv, moveSamples: 1, avgMovement: 0 };
+  updateFaceSessionLive();
+}
+function sessionShares(sess, nowTs) {
+  const totals = {};
+  let total = 0;
+  (sess.segments || []).forEach((s) => {
+    const d = s.duration || 0;
+    totals[s.emotion] = (totals[s.emotion] || 0) + d;
+    total += d;
+  });
+  if (sess.current) {
+    const d = Math.max(0, (nowTs || Date.now()) - sess.current.startedAt);
+    totals[sess.current.emotion] = (totals[sess.current.emotion] || 0) + d;
+    total += d;
+  }
+  return { totals, total };
+}
+function dominantFromShares(totals) {
+  let best = null, bestMs = -1;
+  Object.entries(totals).forEach(([e, ms]) => { if (ms > bestMs) { bestMs = ms; best = e; } });
+  return best;
+}
+function finalizeFaceSession() {
+  if (!faceSession) return null;
+  if (fsTimer) clearInterval(fsTimer);
+  fsTimer = null;
+  const now = Date.now();
+  const cur = faceSession.current;
+  if (cur) {
+    cur.endedAt = now;
+    cur.duration = now - cur.startedAt;
+    cur.avgMovement = cur.moveSamples ? cur.moveSum / cur.moveSamples : 0;
+    faceSession.segments.push(cur);
+    faceSession.current = null;
+  }
+  prevLandmarks = null;
+  if (!faceSession.segments.length) { faceSession = null; renderFaceSessionUI(); return null; }
+  const { totals, total } = sessionShares(faceSession, now);
+  const dominant = dominantFromShares(totals);
+  const sess = {
+    id: faceSession.id, startedAt: faceSession.startedAt, endedAt: now, mode: faceSession.mode,
+    segments: faceSession.segments, changes: faceSession.changes,
+    totalMs: now - faceSession.startedAt,
+    dominant, dominantShare: total ? Math.round(((totals[dominant] || 0) / total) * 100) : 0,
+    avgMovement: faceSession.moveSamples ? faceSession.moveSum / faceSession.moveSamples : 0,
+    peakMovement: faceSession.peakMoveFrame || 0,
+  };
+  faceSessions.push(sess);
+  faceSessions = faceSessions.slice(-20);
+  currentFaceReportId = sess.id;
+  faceSession = null;
+  saveFaceSessions();
+  renderFaceSessionUI();
+  showToast("Face session saved — report ready 🎬");
+  return sess;
+}
+function updateFaceSessionLive() {
+  const el = $("fsLive");
+  if (!el || !faceSession) return;
+  const now = Date.now();
+  const { totals, total } = sessionShares(faceSession, now);
+  const dom = dominantFromShares(totals);
+  const domPct = total && dom ? Math.round(((totals[dom] || 0) / total) * 100) : 0;
+  const cur = faceSession.current;
+  el.innerHTML =
+    `Elapsed <strong>${fmtDur(now - faceSession.startedAt)}</strong> · Current <strong>${cur ? EMO_META[cur.emotion].icon + " " + EMO_META[cur.emotion].label : "—"}</strong> · ` +
+    `Changes <strong>${faceSession.changes}</strong> · Dominant so far <strong>${dom ? EMO_META[dom].icon + " " + EMO_META[dom].label + " (" + domPct + "%)" : "—"}</strong> · ` +
+    `Movement <strong>${(faceSession.moveSamples ? faceSession.moveSum / faceSession.moveSamples : 0).toFixed(2)} px/frame</strong>`;
+}
+function selectedFaceSession() {
+  return faceSessions.find((s) => s.id === currentFaceReportId) || faceSessions[faceSessions.length - 1] || null;
+}
+function renderFaceSessionUI() {
+  const status = $("fsStatus"), live = $("fsLive"), list = $("faceSessionList"), section = $("faceReportSection");
+  if (!status || !list) return;
+  if (faceSession) {
+    status.textContent = "● Recording session";
+    status.className = "status-pill live";
+  } else if (faceSessions.length) {
+    status.textContent = faceSessions.length + " session(s) saved";
+    status.className = "status-pill";
+    if (live) live.textContent = "Last session analysed below — start the camera again to record a new one.";
+  } else {
+    status.textContent = "No session";
+    status.className = "status-pill";
+  }
+  const reportBtn = $("faceReportBtn");
+  if (reportBtn) reportBtn.classList.toggle("hidden", !faceSessions.length);
+  list.innerHTML = faceSessions.length
+    ? faceSessions.slice().reverse().map((s) => {
+        const meta = EMO_META[s.dominant] || EMO_META.neutral;
+        return `<li class="clickable" data-fs-view="${s.id}" title="View report"><span class="dl-ico">${meta.icon}</span>` +
+          `<span class="dl-main"><strong>${meta.label} · ${fmtDur(s.totalMs)}</strong><small>${fmtWhen(s.startedAt)} · ${s.changes} emotion change(s) · ${s.mode === "demo" ? "Demo simulation" : "Live camera"}</small></span>` +
+          `<button type="button" class="mini-btn" data-fs-csv="${s.id}" title="Download CSV">CSV</button>` +
+          `<button type="button" class="mini-btn" data-fs-pdf="${s.id}" title="Print / PDF">PDF</button></li>`;
+      }).join("")
+    : '<li><span class="dl-main">No sessions yet — your first camera session will appear here.</span></li>';
+  const sel = selectedFaceSession();
+  if (section) section.classList.toggle("hidden", !sel);
+  if (sel) renderFaceReport(sel);
+}
+function renderFaceReport(sess) {
+  const summary = $("faceReportSummary"), timeline = $("faceSegmentTimeline"), body = $("faceSegmentBody");
+  if (!summary || !timeline || !body) return;
+  const meta = EMO_META[sess.dominant] || EMO_META.neutral;
+  summary.innerHTML =
+    `<div class="fs-summary">` +
+    `<span class="fs-chip">⏱ Duration <strong>${fmtDur(sess.totalMs)}</strong></span>` +
+    `<span class="fs-chip">🏆 Dominant <strong>${meta.icon} ${meta.label} (${sess.dominantShare}%)</strong></span>` +
+    `<span class="fs-chip">🔄 Emotion changes <strong>${sess.changes}</strong></span>` +
+    `<span class="fs-chip">🎭 Segments <strong>${sess.segments.length}</strong></span>` +
+    `<span class="fs-chip">📈 Avg movement <strong>${(sess.avgMovement || 0).toFixed(2)} px/frame</strong></span>` +
+    `<span class="fs-chip">🚀 Peak movement <strong>${(sess.peakMovement || 0).toFixed(2)} px/frame</strong></span>` +
+    `<span class="fs-chip">📷 Mode <strong>${sess.mode === "demo" ? "Demo simulation" : "Live camera"}</strong></span>` +
+    `</div>`;
+  const total = sess.totalMs || 1;
+  timeline.innerHTML = sess.segments.map((s) => {
+    const pct = Math.max(1.5, (s.duration / total) * 100);
+    const label = EMO_META[s.emotion].label;
+    return `<i style="width:${pct.toFixed(1)}%;background:${EMO_META[s.emotion].color}" title="${label} · ${fmtDur(s.duration)}"></i>`;
+  }).join("");
+  body.innerHTML = sess.segments.map((s, i) => {
+    const m = EMO_META[s.emotion];
+    return `<tr><td>${i + 1}</td><td>${fmtTime(s.startedAt)}</td>` +
+      `<td class="emo-cell" style="color:${m.color}">${m.icon} ${m.label}</td>` +
+      `<td>${fmtDur(s.duration)}</td><td>${Math.round((s.duration / total) * 100)}%</td>` +
+      `<td><span class="conf-pill">${Math.round((s.peak || 0) * 100)}%</span></td>` +
+      `<td>${(s.avgMovement || 0).toFixed(2)}</td></tr>`;
+  }).join("");
+}
+function downloadFaceSessionCSV(sess) {
+  if (!sess) return;
+  const escCsv = (v) => `"${String(v).replace(/"/g, '""')}"`;
+  const rows = [["Face Emotion Session Report"], ["Session ID", sess.id], ["Started", new Date(sess.startedAt).toLocaleString()], ["Mode", sess.mode], ["Duration (seconds)", Math.round(sess.totalMs / 1000)], ["Dominant emotion", (EMO_META[sess.dominant] || {}).label || sess.dominant], ["Dominant share (%)", sess.dominantShare], ["Emotion changes", sess.changes], [""], ["Segment", "Emotion", "Started", "Duration (seconds)", "Share (%)", "Peak confidence (%)", "Avg movement (px/frame)"]];
+  sess.segments.forEach((s, i) => {
+    rows.push([i + 1, (EMO_META[s.emotion] || {}).label || s.emotion, new Date(s.startedAt).toLocaleString(), Math.round(s.duration / 1000), Math.round((s.duration / (sess.totalMs || 1)) * 100), Math.round((s.peak || 0) * 100), (s.avgMovement || 0).toFixed(2)]);
+  });
+  const blob = new Blob([rows.map((r) => r.map(escCsv).join(",")).join("\n")], { type: "text/csv;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "face-session-" + sess.id + ".csv";
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+function printFaceSessionReport(sess) {
+  if (!sess) return;
+  const meta = EMO_META[sess.dominant] || EMO_META.neutral;
+  const rows = sess.segments.map((s, i) => {
+    const m = EMO_META[s.emotion];
+    return `<tr><td>${i + 1}</td><td>${esc(fmtTime(s.startedAt))}</td><td>${esc(m.label)}</td><td>${esc(fmtDur(s.duration))}</td><td>${Math.round((s.duration / (sess.totalMs || 1)) * 100)}%</td><td>${Math.round((s.peak || 0) * 100)}%</td><td>${(s.avgMovement || 0).toFixed(2)}</td></tr>`;
+  }).join("");
+  const win = window.open("", "_blank");
+  if (!win) { showToast("Popup blocked — allow popups to download the PDF report."); return; }
+  win.document.write("<html><head><title>Emotion Visualization Dashboard — Face Session Report</title><style>body{font-family:Arial,sans-serif;padding:32px;color:#1c1917}h1{font-size:22px}table{border-collapse:collapse;width:100%;margin-top:16px}td,th{border:1px solid #ddd;padding:7px 9px;font-size:12px;text-align:left}th{background:#f6f1e9}.chip{display:inline-block;border:1px solid #ddd;border-radius:999px;padding:5px 12px;margin:4px 4px 0 0;font-size:12px}</style></head><body>");
+  win.document.write("<h1>🎬 Face Emotion Session Report</h1>");
+  win.document.write("<p>" + esc(new Date(sess.startedAt).toLocaleString()) + " · " + esc(sess.mode === "demo" ? "Demo simulation" : "Live camera") + " · Session " + esc(sess.id) + "</p>");
+  win.document.write(
+    `<span class="chip">Duration <strong>${esc(fmtDur(sess.totalMs))}</strong></span>` +
+    `<span class="chip">Dominant <strong>${esc(meta.label)} (${sess.dominantShare}%)</strong></span>` +
+    `<span class="chip">Emotion changes <strong>${sess.changes}</strong></span>` +
+    `<span class="chip">Avg movement <strong>${(sess.avgMovement || 0).toFixed(2)} px/frame</strong></span>` +
+    `<span class="chip">Peak movement <strong>${(sess.peakMovement || 0).toFixed(2)} px/frame</strong></span>`
+  );
+  win.document.write("<table><thead><tr><th>#</th><th>Started</th><th>Emotion</th><th>Duration</th><th>Share</th><th>Peak confidence</th><th>Avg movement</th></tr></thead><tbody>" + rows + "</tbody></table>");
+  win.document.write("<p style='margin-top:20px;color:#78716c;font-size:12px'>Facial-expression estimates support reflection and are not psychological diagnoses. Generated by Emotion Visualization Dashboard.</p>");
+  win.document.write("</body></html>");
+  win.document.close();
+  win.focus();
+  win.print();
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  loadFaceSessions();
+  $("faceReportBtn")?.addEventListener("click", () => {
+    const sel = selectedFaceSession();
+    if (!sel) return;
+    currentFaceReportId = sel.id;
+    renderFaceSessionUI();
+    $("faceReportSection")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+  $("faceCsvBtn")?.addEventListener("click", () => downloadFaceSessionCSV(selectedFaceSession()));
+  $("facePdfBtn")?.addEventListener("click", () => printFaceSessionReport(selectedFaceSession()));
+  $("faceSessionList")?.addEventListener("click", (ev) => {
+    const pdfBtn = ev.target.closest("[data-fs-pdf]");
+    const csvBtn = ev.target.closest("[data-fs-csv]");
+    const viewItem = ev.target.closest("[data-fs-view]");
+    const find = (id) => faceSessions.find((s) => s.id === id);
+    if (pdfBtn) { printFaceSessionReport(find(pdfBtn.dataset.fsPdf)); return; }
+    if (csvBtn) { downloadFaceSessionCSV(find(csvBtn.dataset.fsCsv)); return; }
+    if (viewItem) {
+      currentFaceReportId = viewItem.dataset.fsView;
+      renderFaceSessionUI();
+      $("faceReportSection")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  });
+  renderFaceSessionUI();
+});
 
 /* ================= Text sentiment (lexicon demo) ================= */
 const LEX = {
@@ -1057,6 +1323,7 @@ async function pushSync() {
       activities: { counts: activityCounts, lastDay: activityLastDay },
       prefs: notifPrefs,
       stats,
+      faceSessions,
     },
   };
   const r = await dbFetch("/api/sync", { method: "PUT", body: JSON.stringify(payload) });
@@ -1085,6 +1352,7 @@ async function pullSync() {
     }
     if (st.activities && st.activities.counts) { activityCounts = st.activities.counts; activityLastDay = st.activities.lastDay || ""; saveActivities(); }
     if (st.prefs) { notifPrefs = { daily: true, weekly: true, streak: true, journal: true, wellbeing: true, ...st.prefs }; saveNotifPrefs(); }
+    if (Array.isArray(st.faceSessions)) { faceSessions = st.faceSessions; saveFaceSessions(true); }
     if (st.stats && typeof st.stats === "object") { stats = { ...stats, ...st.stats }; saveStats(); }
     saveDetections(); saveJournal(); saveGratitude(); saveChat();
   } else {
