@@ -392,8 +392,17 @@
           <option value="all">All methods</option>
           <option value="manual">Manual check-in</option><option value="face">Face</option><option value="text">Text</option><option value="voice">Voice</option>
         </select>
+        <select class="dark-input filter-select" id="analyticsTriggerFilter" aria-label="Filter by trigger">
+          <option value="all">All triggers</option>
+        </select>
         <span class="filter-count" id="filterCount"></span>
       </div>
+
+      <article class="card stack-card" id="emotionSummaryCard">
+        <h3 class="card-title">🧾 Emotion Summary</h3>
+        <div id="emotionSummaryChips" class="fs-summary"></div>
+        <p id="emotionSummaryText" class="summary-text">Loading your emotion summary…</p>
+      </article>
 
       <div class="grid-analytics">
         <article class="card">
@@ -414,6 +423,19 @@
           <div class="wheel-legend">
             <span><i style="background:#facc15"></i>Happy</span><span><i style="background:#67e8f9"></i>Calm zone</span><span><i style="background:#60a5fa"></i>Sad</span><span><i style="background:#f87171"></i>Angry / Fear</span>
           </div>
+        </article>
+      </div>
+
+      <div class="grid-two analytics-extra">
+        <article class="card">
+          <h3 class="card-title">📉 Emotion Trend — Daily Counts</h3>
+          <div class="chart-box tall"><canvas id="emotionLineChart"></canvas></div>
+          <p class="fine-print">Records per day for each emotion within the selected range and filters.</p>
+        </article>
+        <article class="card">
+          <h3 class="card-title">🕐 Weekday × Time Heatmap</h3>
+          <div id="slotHeatmap" class="slot-heatmap"></div>
+          <p class="fine-print">Each cell shows the dominant emotion recorded in that weekday/time slot (from your records).</p>
         </article>
       </div>
 

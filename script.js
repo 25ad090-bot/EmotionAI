@@ -2453,6 +2453,10 @@ function renderNewPages() {
   renderForecastCard();
   renderMonthlyStory();
   renderActivityStats();
+  populateTriggerFilter();
+  renderEmotionSummary();
+  renderEmotionLineChart();
+  renderSlotHeatmap();
 }
 function fillSettings() {
   const nameEl = $("settingsName"), emailEl = $("settingsEmail");
@@ -2749,7 +2753,7 @@ function journalKey() { return LS_JOURNAL + ":" + storageUserId(); }
 function gratitudeKey() { return LS_GRAT + ":" + storageUserId(); }
 function chatKey() { return LS_CHAT + ":" + storageUserId(); }
 
-let analyticsFilter = { days: 30, from: null, to: null, emotion: "all", method: "all" };
+let analyticsFilter = { days: 30, from: null, to: null, emotion: "all", method: "all", trigger: "all" };
 function filteredDetections() {
   let list = detections;
   if (analyticsFilter.from && analyticsFilter.to) {
@@ -2762,15 +2766,152 @@ function filteredDetections() {
   }
   if (analyticsFilter.emotion !== "all") list = list.filter((d) => d.emotion === analyticsFilter.emotion);
   if (analyticsFilter.method !== "all") list = list.filter((d) => d.source === analyticsFilter.method);
+  if (analyticsFilter.trigger && analyticsFilter.trigger !== "all") list = list.filter((d) => d.trigger === analyticsFilter.trigger);
   return list;
 }
 function refreshAnalytics() {
+  populateTriggerFilter();
   renderDistChart();
   renderTimeline();
   drawWheel();
   renderLog();
+  renderEmotionSummary();
+  renderEmotionLineChart();
+  renderSlotHeatmap();
   const c = $("filterCount");
   if (c) c.textContent = filteredDetections().length + " record(s) in view";
+}
+
+function populateTriggerFilter() {
+  const sel = $("analyticsTriggerFilter");
+  if (!sel) return;
+  const current = analyticsFilter.trigger || "all";
+  const triggers = [...new Set(detections.map((d) => d.trigger).filter(Boolean))].sort();
+  sel.innerHTML = '<option value="all">All triggers</option>' + triggers.map((t) => `<option value="${esc(t)}">${esc(t)}</option>`).join("");
+  sel.value = triggers.includes(current) ? current : "all";
+  analyticsFilter.trigger = sel.value;
+}
+
+function renderEmotionSummary() {
+  const chips = $("emotionSummaryChips"), text = $("emotionSummaryText");
+  if (!chips || !text) return;
+  const list = filteredDetections();
+  if (!list.length) {
+    chips.innerHTML = "";
+    text.textContent = "No records match the current filters — widen the range or clear a filter to see your emotion summary.";
+    return;
+  }
+  const sorted = list.slice().sort((a, b) => a.ts - b.ts);
+  const top = topOf(list);
+  const neg = list.filter((d) => ["sad", "angry", "fear", "disgust"].includes(d.emotion)).length;
+  const avgConf = list.reduce((s, d) => s + (d.confidence || 0), 0) / list.length;
+  const wdCounts = [0, 0, 0, 0, 0, 0, 0];
+  list.forEach((d) => { wdCounts[new Date(d.ts).getDay()] += 1; });
+  const dayNames = ["Sundays", "Mondays", "Tuesdays", "Wednesdays", "Thursdays", "Fridays", "Saturdays"];
+  const peakDay = wdCounts.indexOf(Math.max(...wdCounts));
+  const slots = { Morning: 0, Afternoon: 0, Evening: 0, Night: 0 };
+  list.forEach((d) => { slots[slotOf(d.ts)] += 1; });
+  const peakSlot = Object.entries(slots).sort((a, b) => b[1] - a[1])[0][0];
+  const rangeLabel = analyticsFilter.from && analyticsFilter.to
+    ? analyticsFilter.from + " to " + analyticsFilter.to
+    : analyticsFilter.days > 0 ? "last " + analyticsFilter.days + " days" : "all time";
+  const meta = EMO_META[top.emotion];
+  chips.innerHTML =
+    `<span class="fs-chip">📊 Records <strong>${list.length}</strong></span>` +
+    `<span class="fs-chip">🏆 Dominant <strong>${meta.icon} ${meta.label} (${top.count})</strong></span>` +
+    `<span class="fs-chip">💚 Positive <strong>${positivePct(list)}%</strong></span>` +
+    `<span class="fs-chip">🌧️ Negative <strong>${Math.round((neg / list.length) * 100)}%</strong></span>` +
+    `<span class="fs-chip">🎯 Avg confidence <strong>${Math.round(avgConf * 100)}%</strong></span>` +
+    `<span class="fs-chip">📅 Most active <strong>${dayNames[peakDay]}</strong></span>` +
+    `<span class="fs-chip">🕐 Peak time <strong>${peakSlot}</strong></span>`;
+  text.textContent =
+    `Between ${fmtWhen(sorted[0].ts)} and ${fmtWhen(sorted[sorted.length - 1].ts)} (${rangeLabel}), you recorded ${list.length} emotion(s). ` +
+    `${meta.label} was most frequent (${top.count} record(s), ${Math.round((top.count / list.length) * 100)}%), with a positive share of ${positivePct(list)}%. ` +
+    `You are most active on ${dayNames[peakDay]}, mainly in the ${peakSlot.toLowerCase()}. Average detection confidence is ${Math.round(avgConf * 100)}%.`;
+}
+
+let emotionLineChartInst = null;
+function renderEmotionLineChart() {
+  const canvas = $("emotionLineChart");
+  if (!canvas || typeof Chart === "undefined") return;
+  const keyOf = (d) => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+  let start, end;
+  if (analyticsFilter.from && analyticsFilter.to) {
+    start = new Date(analyticsFilter.from + "T00:00:00");
+    end = new Date(analyticsFilter.to + "T23:59:59");
+  } else {
+    const days = analyticsFilter.days > 0 ? analyticsFilter.days : 30;
+    end = new Date();
+    start = new Date(end.getTime() - (days - 1) * 86400000);
+    start.setHours(0, 0, 0, 0);
+  }
+  let spanDays = Math.round((end - start) / 86400000) + 1;
+  if (spanDays > 92) { start = new Date(end.getTime() - 91 * 86400000); start.setHours(0, 0, 0, 0); spanDays = 92; }
+  const labels = [];
+  const dayKeys = [];
+  for (let i = 0; i < spanDays; i++) {
+    const d = new Date(start.getTime() + i * 86400000);
+    labels.push(d.toLocaleDateString([], { month: "short", day: "numeric" }));
+    dayKeys.push(keyOf(d));
+  }
+  const byDay = {};
+  filteredDetections().forEach((det) => {
+    const k = keyOf(new Date(det.ts));
+    if (!byDay[k]) byDay[k] = {};
+    byDay[k][det.emotion] = (byDay[k][det.emotion] || 0) + 1;
+  });
+  const wanted = analyticsFilter.emotion && analyticsFilter.emotion !== "all" ? [analyticsFilter.emotion] : EMOTIONS;
+  if (emotionLineChartInst) emotionLineChartInst.destroy();
+  emotionLineChartInst = new Chart(canvas, {
+    type: "line",
+    data: {
+      labels,
+      datasets: wanted.map((e) => ({
+        label: EMO_META[e].label,
+        data: dayKeys.map((k) => (byDay[k] && byDay[k][e]) || 0),
+        borderColor: EMO_META[e].color,
+        backgroundColor: EMO_META[e].color,
+        borderWidth: 2, pointRadius: 0, pointHoverRadius: 4, tension: 0.35,
+      })),
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false, interaction: { mode: "index", intersect: false },
+      scales: {
+        y: { beginAtZero: true, ticks: { stepSize: 1, color: cssVar("--muted", "#8ea0bd") }, grid: { color: cssVar("--border", "#22345c") } },
+        x: { grid: { display: false }, ticks: { color: cssVar("--muted", "#8ea0bd"), maxTicksLimit: 8 } },
+      },
+      plugins: { legend: { labels: { color: cssVar("--muted", "#8ea0bd"), boxWidth: 12, usePointStyle: true } } },
+    },
+  });
+}
+
+function renderSlotHeatmap() {
+  const box = $("slotHeatmap");
+  if (!box) return;
+  const slots = ["Morning", "Afternoon", "Evening", "Night"];
+  const dayLabels = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+  const grid = {};
+  filteredDetections().forEach((d) => {
+    const wd = (new Date(d.ts).getDay() + 6) % 7;
+    const k = wd + "|" + slotOf(d.ts);
+    if (!grid[k]) grid[k] = [];
+    grid[k].push(d);
+  });
+  let html = '<span></span>' + slots.map((s) => `<span class="slot-head">${s}</span>`).join("");
+  dayLabels.forEach((dl, wd) => {
+    html += `<span class="slot-label">${dl}</span>`;
+    slots.forEach((sl) => {
+      const arr = grid[wd + "|" + sl] || [];
+      if (!arr.length) {
+        html += `<span class="slot-cell" title="${dl} ${sl}: no records">—</span>`;
+        return;
+      }
+      const top = topOf(arr);
+      const pct = Math.round((top.count / arr.length) * 100);
+      html += `<span class="slot-cell" style="background:${EMO_META[top.emotion].color}${arr.length >= 3 ? "55" : "33"}" title="${dl} ${sl}: ${arr.length} record(s), mostly ${EMO_META[top.emotion].label} (${pct}%)"><span class="slot-emoji">${EMO_META[top.emotion].icon}</span><span>${arr.length}</span></span>`;
+    });
+  });
+  box.innerHTML = html;
 }
 
 function renderHeatmap() {
@@ -3115,6 +3256,7 @@ document.addEventListener("DOMContentLoaded", () => {
   $("rangeTo")?.addEventListener("change", () => { analyticsFilter.to = $("rangeTo").value || null; refreshAnalytics(); });
   $("analyticsEmotionFilter")?.addEventListener("change", (e) => { analyticsFilter.emotion = e.target.value; refreshAnalytics(); });
   $("analyticsMethodFilter")?.addEventListener("change", (e) => { analyticsFilter.method = e.target.value; refreshAnalytics(); });
+  $("analyticsTriggerFilter")?.addEventListener("change", (e) => { analyticsFilter.trigger = e.target.value; refreshAnalytics(); });
 
   // Daily timeline click -> results spotlight
   $("dailyTimeline")?.addEventListener("click", (ev) => {
