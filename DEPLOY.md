@@ -100,12 +100,26 @@ Until a Client ID is configured, the login page also offers a clearly labeled
 can be demonstrated; verified Google login activates automatically once the ID
 is saved in the setup box.
 
-If the One Tap prompt is unavailable (e.g. FedCM disabled), the button
-automatically falls back to Google's OAuth **popup account chooser**
+The button goes straight to Google's OAuth **popup account chooser**
 (`initTokenClient`, scope `openid email profile`); the server verifies the
 access token via Google `tokeninfo` + `userinfo` (`POST /api/google-access`)
 and checks the audience matches the configured Client ID. Popups must be
 allowed for the site, and the origins in step 2 must be authorized.
+
+> **Blank white tab at `accounts.google.com/gsi/transform`?** That page is
+> Google's One-Tap/button iframe helper. It stays blank when FedCM or
+> third-party cookies are blocked (common in Brave and some Chrome setups),
+> and its callback may never fire. EmotionAI therefore does **not** use the
+> rendered GIS button or `prompt()` at all — the custom button opens the
+> OAuth popup directly. If a popup still hangs blank for 15s, the login page
+> shows an escape message with an **“Open Google sign-in in this tab
+> instead”** link: a full-page redirect to Google's chooser
+> (`response_type=token`) that returns to this site with `#access_token=…`.
+> That link needs this site's exact URL (e.g. `http://localhost:3000/` or
+> `https://25ad090-bot.github.io/EmotionAI/`) under **Authorized redirect
+> URIs** for the Client ID — a `redirect_uri_mismatch` error page from
+> Google means that entry is missing; add it exactly, Save, wait a few
+> minutes, and retry. Closing any already-open blank Google tab is safe.
 
 ## Database
 

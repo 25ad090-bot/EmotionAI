@@ -1509,29 +1509,81 @@ let GOOGLE_CLIENT_ID = "518995834722-l9c3atg5iuricumhb5ffal6pbm7rop8b.apps.googl
 try { const savedGoogleId = localStorage.getItem("emoVisionGoogleClientId"); if (savedGoogleId) GOOGLE_CLIENT_ID = savedGoogleId; } catch (e) {}
 let googleReady = false;
 let googleInitTries = 0;
+let googlePopupDone = false;
+function googleOriginHint() {
+  const origin = (window.location.origin && window.location.origin !== "null") ? window.location.origin : "http://localhost:3000";
+  return origin;
+}
+function setGoogleStatus(msg) {
+  const el = $("googleStatus");
+  if (el) el.textContent = msg || "";
+}
+function showGoogleRedirectBtn(show) {
+  $("googleRedirectBtn")?.classList.toggle("hidden", !show);
+}
+/* Full-page redirect fallback: goes straight to Google's account chooser in this
+   tab (no popup, no One-Tap iframe), so it cannot hang on a blank page.
+   Google returns here with #access_token=... — handled on load below.
+   Requires this exact URL under Authorized redirect URIs in Cloud Console. */
+function startGoogleRedirect() {
+  if (!GOOGLE_CLIENT_ID) { startGoogleSignIn(); return; }
+  try { sessionStorage.setItem("emoVisionGoogleRedirect", "1"); } catch (e) {}
+  const redirectUri = window.location.href.split("#")[0];
+  const params = new URLSearchParams({
+    client_id: GOOGLE_CLIENT_ID,
+    redirect_uri: redirectUri,
+    response_type: "token",
+    scope: "openid email profile",
+    prompt: "select_account",
+    include_granted_scopes: "true",
+  });
+  window.location.href = "https://accounts.google.com/o/oauth2/v2/auth?" + params.toString();
+}
+async function handleGoogleRedirectReturn() {
+  const hash = window.location.hash || "";
+  if (!hash.includes("access_token=") && !hash.includes("error=")) return;
+  const params = new URLSearchParams(hash.slice(1));
+  const accessToken = params.get("access_token");
+  const errParam = params.get("error");
+  // Remove the token/error from the URL bar first (never keep it visible/stored).
+  try { history.replaceState(null, "", window.location.pathname + window.location.search); } catch (e) {}
+  if (errParam) {
+    showAuth("login");
+    setGoogleStatus("Google sign-in in this tab didn't complete (" + errParam + "). If it mentions redirect_uri_mismatch, add " + window.location.href.split("#")[0] + " exactly as an Authorized redirect URI for this Client ID, then try again — or use email/demo below.");
+    showGoogleRedirectBtn(true);
+    return;
+  }
+  if (!accessToken) return;
+  showAuth("login");
+  setGoogleStatus("Finishing Google sign-in…");
+  const ok = await finishGoogleAccessToken(accessToken);
+  if (!ok) {
+    showAuth("login");
+    setGoogleStatus("Google verification failed. Make sure " + googleOriginHint() + " is an Authorized JavaScript origin AND " + window.location.href + " is an Authorized redirect URI for this Client ID, then try again — or use email/demo below.");
+    showGoogleRedirectBtn(true);
+  }
+}
 function initGoogleSignIn() {
   if (!GOOGLE_CLIENT_ID || googleReady) return;
   if (typeof google === "undefined" || !google.accounts || !google.accounts.id) {
     if (++googleInitTries < 24) setTimeout(initGoogleSignIn, 500);
     return;
   }
-  google.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, callback: handleGoogleCredential });
+  // use_fedcm_for_prompt:false — FedCM prompts are disabled/blank in several
+  // browsers (e.g. Brave); never rely on the /gsi/transform iframe (see below).
+  google.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, callback: handleGoogleCredential, use_fedcm_for_prompt: false, auto_select: false, cancel_on_tap_outside: true });
   googleReady = true;
+  // Deliberately do NOT renderButton() or prompt(): both load Google's
+  // accounts.google.com/gsi/transform iframe, which stays blank white when
+  // FedCM or third-party cookies are blocked, and its callback may never
+  // fire. The custom button below goes straight to the OAuth popup chooser.
   renderGoogleButton();
 }
 let googleButtonRendered = false;
 function renderGoogleButton() {
-  if (googleButtonRendered) return;
-  const container = $("googleRenderBtn");
-  if (!container || typeof google === "undefined" || !google.accounts || !google.accounts.id || !google.accounts.id.renderButton) return;
-  try {
-    container.classList.remove("hidden");
-    google.accounts.id.renderButton(container, { theme: "outline", text: "continue_with", shape: "pill", size: "large", width: 400, logo_alignment: "left" });
-    googleButtonRendered = true;
-    $("googleBtn")?.classList.add("hidden");
-  } catch (e) {
-    container.classList.add("hidden");
-  }
+  // Intentional no-op: the custom #googleBtn stays visible and is the only
+  // Google entry point (see initGoogleSignIn note). Kept so older calls are safe.
+  googleButtonRendered = false;
 }
 function finishGoogleLocalSession(profile) {
   const email = String((profile && profile.email) || "").trim().toLowerCase();
@@ -1606,48 +1658,85 @@ async function handleGoogleCredential(resp) {
   else setAuthError("Google verification failed (" + (window.__googleVerifyFail || "unknown") + "). Make sure http://localhost:3000 and https://25ad090-bot.github.io are Authorized JavaScript origins for this Client ID, then try again — or use email/demo below.");
 }
 let googleTokenClient = null;
+/* Shared: verify an access token (popup callback OR redirect return) and
+   start the session. Server first (/api/google-access), then a direct
+   userinfo check for static hosting without the Node API. */
+async function finishGoogleAccessToken(accessToken) {
+  if (!accessToken) return false;
+  const r = await dbFetch("/api/google-access", { method: "POST", body: JSON.stringify({ accessToken, clientId: GOOGLE_CLIENT_ID }) });
+  if (r.data && r.data.user && r.data.token) {
+    serverToken = r.data.token;
+    try { localStorage.setItem("emoVisionServerToken", serverToken); } catch (e) {}
+    serverOnline = true;
+    startSession(r.data.user);
+    return true;
+  }
+  try {
+    const uiRes = await fetch("https://openidconnect.googleapis.com/v1/userinfo", { headers: { Authorization: "Bearer " + accessToken } });
+    const ui = await uiRes.json().catch(() => null);
+    if (uiRes.ok && ui && ui.email && (ui.email_verified === true || ui.email_verified === "true")) {
+      if (finishGoogleLocalSession(ui)) return true;
+    }
+  } catch (e) {}
+  if (r.data && r.data.error) { showAuthForm(); setAuthError(r.data.error); }
+  return false;
+}
 function launchGooglePopup() {
+  if (typeof google === "undefined" || !google.accounts || !google.accounts.oauth2) {
+    setGoogleStatus("Google sign-in is still loading — or use “Open Google sign-in in this tab” below.");
+    showGoogleRedirectBtn(true);
+    return;
+  }
   try {
     if (!googleTokenClient) {
       googleTokenClient = google.accounts.oauth2.initTokenClient({
         client_id: GOOGLE_CLIENT_ID,
         scope: "openid email profile",
         callback: async (resp) => {
+          googlePopupDone = true;
           if (!resp || resp.error) {
+            const msg = "Google popup didn't complete (" + ((resp && resp.error) || "no response") + "). Add " + googleOriginHint() + " as an Authorized JavaScript origin for this Client ID, then try again — or use “Open Google sign-in in this tab” below / email / demo.";
+            setGoogleStatus(msg);
+            showGoogleRedirectBtn(true);
             showAuthForm();
-            setAuthError("Google popup didn't complete (" + ((resp && resp.error) || "no response") + "). Add http://localhost:3000 and https://25ad090-bot.github.io as Authorized JavaScript origins for this Client ID, then try again — or use email/demo below.");
+            setAuthError(msg);
             return;
           }
-          const r = await dbFetch("/api/google-access", { method: "POST", body: JSON.stringify({ accessToken: resp.access_token, clientId: GOOGLE_CLIENT_ID }) });
-          if (r.data && r.data.user && r.data.token) {
-            serverToken = r.data.token;
-            try { localStorage.setItem("emoVisionServerToken", serverToken); } catch (e) {}
-            serverOnline = true;
-            startSession(r.data.user);
-            return;
+          setGoogleStatus("Finishing Google sign-in…");
+          const ok = await finishGoogleAccessToken(resp.access_token);
+          if (!ok) {
+            const msg = "Google verification failed. Make sure " + googleOriginHint() + " is an Authorized JavaScript origin for this Client ID, then try again — or use email/demo below.";
+            setGoogleStatus(msg);
+            showGoogleRedirectBtn(true);
+            showAuthForm();
+            setAuthError(msg);
           }
-          // Static hosting fallback: fetch profile directly with the access token.
-          try {
-            const uiRes = await fetch("https://openidconnect.googleapis.com/v1/userinfo", { headers: { Authorization: "Bearer " + resp.access_token } });
-            const ui = await uiRes.json().catch(() => null);
-            if (uiRes.ok && ui && ui.email && (ui.email_verified === true || ui.email_verified === "true")) {
-              if (finishGoogleLocalSession(ui)) return;
-            }
-          } catch (e) {}
-          showAuthForm();
-          if (r.data && r.data.error) setAuthError(r.data.error);
-          else setAuthError("Google verification failed. Make sure http://localhost:3000 and https://25ad090-bot.github.io are Authorized JavaScript origins for this Client ID, then try again — or use email/demo below.");
         },
         error_callback: (err) => {
+          googlePopupDone = true;
+          const msg = "Google popup was blocked or failed (" + ((err && err.type) || "error") + "). Allow popups for this site, add " + googleOriginHint() + " as an Authorized JavaScript origin for this Client ID, then try again — or use “Open Google sign-in in this tab” below.";
+          setGoogleStatus(msg);
+          showGoogleRedirectBtn(true);
           showAuthForm();
-          setAuthError("Google popup was blocked or failed (" + ((err && err.type) || "error") + "). Allow popups for this site, add http://localhost:3000 and https://25ad090-bot.github.io as Authorized JavaScript origins for this Client ID, then try again.");
+          setAuthError(msg);
         },
       });
     }
+    googlePopupDone = false;
+    setGoogleStatus("Opening Google sign-in window — pick your account there. If the window stays blank, close it and use “Open Google sign-in in this tab” below.");
+    showGoogleRedirectBtn(true);
     googleTokenClient.requestAccessToken({ prompt: "select_account" });
+    // Watchdog: if the popup hangs blank (gsi/transform never responds), its
+    // callback may never fire — tell the user how to escape instead of hanging.
+    setTimeout(() => {
+      if (!googlePopupDone) {
+        setGoogleStatus("Google window still blank? Close that blank tab/window, allow popups for this site, make sure " + googleOriginHint() + " is an Authorized JavaScript origin for this Client ID — or use “Open Google sign-in in this tab” below (no popup needed).");
+        showGoogleRedirectBtn(true);
+      }
+    }, 15000);
   } catch (e) {
-    showAuthForm();
-    setAuthError("Google popup couldn't start. Add http://localhost:3000 and https://25ad090-bot.github.io as Authorized JavaScript origins for this Client ID, then try again.");
+    setGoogleStatus("Google popup couldn't start. Use “Open Google sign-in in this tab” below, or add " + googleOriginHint() + " as an Authorized JavaScript origin and try again.");
+    showGoogleRedirectBtn(true);
   }
 }
 function startGoogleSignIn() {
@@ -1660,32 +1749,35 @@ function startGoogleSignIn() {
     setAuthError("Add your free Google Client ID in the setup box (one-time) for verified Google login — or use the demo continue below meanwhile.");
     return;
   }
+  // Go straight to the OAuth popup account chooser. prompt()/renderButton()
+  // are NOT used: their accounts.google.com/gsi/transform iframe renders
+  // blank when FedCM/third-party cookies are blocked (Brave, some Chrome),
+  // and the notification callback may never fire to trigger a fallback.
+  setGoogleStatus("Opening Google sign-in…");
+  showGoogleRedirectBtn(true);
   initGoogleSignIn();
-  if (googleReady && google.accounts && google.accounts.id) {
-    let popupTried = false;
-    const fallbackPopup = () => {
-      if (popupTried) return;
-      popupTried = true;
-      launchGooglePopup();
-    };
-    google.accounts.id.prompt((notification) => {
-      const safeReason = (fn) => { try { return fn ? fn() : "unknown"; } catch (e) { return "unknown"; } };
-      if (notification.isNotDisplayed()) {
-        console.warn("Google One Tap not displayed:", safeReason(() => notification.getNotDisplayedReason()));
-        fallbackPopup();
-      }
-      if (notification.isSkippedMoment && notification.isSkippedMoment()) {
-        console.warn("Google One Tap skipped:", safeReason(() => notification.getSkippedMomentReason()));
-        fallbackPopup();
-      }
-    });
-  } else {
-    showAuthForm();
-    setAuthError("Google sign-in is still loading — try again in a moment.");
+  if (googleReady && typeof google !== "undefined" && google.accounts && google.accounts.oauth2) {
+    launchGooglePopup();
+    return;
   }
+  // GIS script still loading: wait briefly for it, then open the popup.
+  let tries = 0;
+  const waitTimer = setInterval(() => {
+    initGoogleSignIn();
+    if (googleReady && typeof google !== "undefined" && google.accounts && google.accounts.oauth2) {
+      clearInterval(waitTimer);
+      launchGooglePopup();
+    } else if (++tries > 20) {
+      clearInterval(waitTimer);
+      setGoogleStatus("Google sign-in didn't load (network or blocker?). Check your connection, or use “Open Google sign-in in this tab” below / email / demo.");
+      showGoogleRedirectBtn(true);
+    }
+  }, 250);
 }
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initGoogleSignIn);
 else initGoogleSignIn();
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => { handleGoogleRedirectReturn(); });
+else handleGoogleRedirectReturn();
 
 async function handleAuthSubmit(ev) {
   ev.preventDefault();
@@ -1863,6 +1955,7 @@ document.addEventListener("DOMContentLoaded", () => {
   $("authForm")?.addEventListener("submit", handleAuthSubmit);
   $("demoLoginBtn")?.addEventListener("click", demoLogin);
   $("googleBtn")?.addEventListener("click", startGoogleSignIn);
+  $("googleRedirectBtn")?.addEventListener("click", startGoogleRedirect);
   const googleDemoContinue = () => {
     const name = ($("googleDemoName")?.value || "").trim();
     const email = (($("googleDemoEmail")?.value || "").trim().toLowerCase());
@@ -1889,6 +1982,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!v.endsWith(".apps.googleusercontent.com")) { setAuthError("That doesn't look like a Google Client ID (it should end with .apps.googleusercontent.com)."); return; }
     GOOGLE_CLIENT_ID = v;
     try { localStorage.setItem("emoVisionGoogleClientId", v); } catch (e) {}
+    googleTokenClient = null;
     googleReady = false;
     googleInitTries = 0;
     initGoogleSignIn();
