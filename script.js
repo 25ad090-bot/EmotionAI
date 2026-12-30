@@ -1533,6 +1533,52 @@ function renderGoogleButton() {
     container.classList.add("hidden");
   }
 }
+function finishGoogleLocalSession(profile) {
+  const email = String((profile && profile.email) || "").trim().toLowerCase();
+  if (!email) return false;
+  const name = String(profile.name || email.split("@")[0]).slice(0, 60);
+  const users = getUsers();
+  let user = users.find((u) => u.email === email);
+  if (!user) {
+    user = { name, email, pass: hashPassword(email + ":" + Math.random().toString(36).slice(2)), provider: "google", createdAt: Date.now() };
+    users.push(user);
+  } else if (name && user.name !== name) {
+    user.name = name;
+  }
+  saveUsers(users);
+  startSession(user);
+  return true;
+}
+async function verifyGoogleIdTokenClientSide(token) {
+  try {
+    const parts = String(token || "").split(".");
+    if (parts.length !== 3) return null;
+    const decodePart = (s) => {
+      let b = s.replace(/-/g, "+").replace(/_/g, "/");
+      while (b.length % 4) b += "=";
+      const bin = atob(b);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return bytes;
+    };
+    const header = JSON.parse(new TextDecoder().decode(decodePart(parts[0])));
+    const payload = JSON.parse(new TextDecoder().decode(decodePart(parts[1])));
+    if (header.alg !== "RS256" || !header.kid) return null;
+    const certsRes = await fetch("https://www.googleapis.com/oauth2/v3/certs");
+    if (!certsRes.ok) return null;
+    const certs = await certsRes.json();
+    const jwk = (certs.keys || []).find((k) => k.kid === header.kid);
+    if (!jwk) return null;
+    const key = await crypto.subtle.importKey("jwk", { ...jwk, alg: "RS256", use: "sig" }, "RS256", false, ["verify"]);
+    const ok = await crypto.subtle.verify("RS256", key, decodePart(parts[2]), new TextEncoder().encode(parts[0] + "." + parts[1]));
+    if (!ok) return null;
+    if (payload.iss !== "https://accounts.google.com" && payload.iss !== "accounts.google.com") return null;
+    if (payload.aud !== GOOGLE_CLIENT_ID) return null;
+    if (!payload.exp || payload.exp * 1000 <= Date.now()) return null;
+    if (!payload.email || !(payload.email_verified === true || payload.email_verified === "true")) return null;
+    return { email: payload.email, name: payload.name || "" };
+  } catch (e) { return null; }
+}
 async function handleGoogleCredential(resp) {
   const r = await dbFetch("/api/google", { method: "POST", body: JSON.stringify({ credential: resp.credential, clientId: GOOGLE_CLIENT_ID }) });
   if (r.data && r.data.user && r.data.token) {
@@ -1542,9 +1588,12 @@ async function handleGoogleCredential(resp) {
     startSession(r.data.user);
     return;
   }
+  // Static hosting (no Node API): verify the ID-token signature against Google's certs.
+  const profile = await verifyGoogleIdTokenClientSide(resp.credential);
+  if (profile && finishGoogleLocalSession(profile)) return;
   showAuthForm();
   if (r.data && r.data.error) setAuthError(r.data.error);
-  else setAuthError("Google sign-in needs the Node server API (not available on static hosting) — use email or demo login here, or run the server (npm start).");
+  else setAuthError("Google verification failed. Make sure http://localhost:3000 and https://25ad090-bot.github.io are Authorized JavaScript origins for this Client ID, then try again — or use email/demo below.");
 }
 let googleTokenClient = null;
 function launchGooglePopup() {
@@ -1567,9 +1616,17 @@ function launchGooglePopup() {
             startSession(r.data.user);
             return;
           }
+          // Static hosting fallback: fetch profile directly with the access token.
+          try {
+            const uiRes = await fetch("https://openidconnect.googleapis.com/v1/userinfo", { headers: { Authorization: "Bearer " + resp.access_token } });
+            const ui = await uiRes.json().catch(() => null);
+            if (uiRes.ok && ui && ui.email && (ui.email_verified === true || ui.email_verified === "true")) {
+              if (finishGoogleLocalSession(ui)) return;
+            }
+          } catch (e) {}
           showAuthForm();
           if (r.data && r.data.error) setAuthError(r.data.error);
-          else setAuthError("Google sign-in needs the Node server API (not available on static hosting) — use email or demo login here, or run the server (npm start).");
+          else setAuthError("Google verification failed. Make sure http://localhost:3000 and https://25ad090-bot.github.io are Authorized JavaScript origins for this Client ID, then try again — or use email/demo below.");
         },
         error_callback: (err) => {
           showAuthForm();
