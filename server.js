@@ -307,15 +307,23 @@ async function handleApi(req, res, url) {
   };
 
   if (route === "/api/reports" && req.method === "POST") {
-    const { kind, filename, content } = await readBody(req);
+    const { kind, filename, content, contentBase64 } = await readBody(req);
     if (!["face-session", "voice-session"].includes(kind)) return sendJson(res, 400, { error: "Unknown report kind." });
-    if (!content || typeof content !== "string") return sendJson(res, 400, { error: "Missing report content." });
-    if (content.length > 1000000) return sendJson(res, 413, { error: "Report too large." });
+    let buffer = null;
+    if (typeof contentBase64 === "string" && contentBase64) {
+      buffer = Buffer.from(contentBase64, "base64");
+      if (buffer.length > 2000000) return sendJson(res, 413, { error: "Report too large." });
+    } else if (typeof content === "string" && content) {
+      if (content.length > 1000000) return sendJson(res, 413, { error: "Report too large." });
+      buffer = Buffer.from(content, "utf8");
+    } else {
+      return sendJson(res, 400, { error: "Missing report content." });
+    }
     const dir = userReportsDir(kind);
     fs.mkdirSync(dir, { recursive: true });
     const base = path.basename(String(filename || "report.md")).replace(/[^a-zA-Z0-9._-]/g, "_") || "report.md";
     const filePath = path.join(dir, base);
-    fs.writeFileSync(filePath, content, "utf8");
+    fs.writeFileSync(filePath, buffer);
     const info = db.prepare("INSERT INTO reports (user_id, kind, filename, created_at) VALUES (?, ?, ?, ?)").run(user.id, kind, base, Date.now());
     return sendJson(res, 200, { ok: true, id: info.lastInsertRowid, kind, filename: base, folder: path.relative(ROOT, filePath) });
   }
@@ -332,7 +340,8 @@ async function handleApi(req, res, url) {
     const filePath = path.join(userReportsDir(row.kind), row.filename);
     fs.readFile(filePath, (err, data) => {
       if (err) return sendJson(res, 404, { error: "Report file missing." });
-      res.writeHead(200, { "Content-Type": "text/markdown; charset=utf-8", "Content-Disposition": `attachment; filename="${row.filename}"`, "Cache-Control": "no-store" });
+      const mime = row.filename.toLowerCase().endsWith(".pdf") ? "application/pdf" : "text/markdown; charset=utf-8";
+      res.writeHead(200, { "Content-Type": mime, "Content-Disposition": `attachment; filename="${row.filename}"`, "Cache-Control": "no-store" });
       res.end(data);
     });
     return;

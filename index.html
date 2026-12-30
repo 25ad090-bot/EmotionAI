@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Emotion Visualization Dashboard</title>
-  <link rel="stylesheet" href="style.css?v=20261228-google6" />
+  <link rel="stylesheet" href="style.css?v=20261228-google8" />
 </head>
 <body>
   <div class="app-layout">
@@ -292,6 +292,7 @@
         <div class="log-tools">
           <button class="btn ghost small" id="faceCsvBtn" type="button">⬇ Segments CSV</button>
           <button class="btn primary small" id="facePdfBtn" type="button">📄 Print / PDF report</button>
+          <button class="btn teal small" id="facePdfDownloadBtn" type="button">⬇ Camera PDF</button>
         </div>
       </div>
       <div id="faceReportSummary"></div>
@@ -356,6 +357,7 @@
           <button class="btn primary" id="startMicBtn">🎤 Start Microphone</button>
           <button class="btn ghost" id="stopMicBtn" disabled>⏹ Stop</button>
           <button class="btn teal" id="saveVoiceBtn" disabled>Save voice emotion</button>
+          <button class="btn ghost" id="voicePdfBtn" type="button">📄 Voice PDF report</button>
         </div>
         <p class="fine-print">Trained model: wav2vec2 speech-emotion (ONNX via Transformers.js, ~90 MB first load) classifies recorded audio every few seconds. Until it loads — or if it fails — a volume/pitch heuristic labels the tone, marked “(heuristic)”.</p>
       </article>
@@ -921,6 +923,8 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/twemoji@14.0.2/dist/twemoji.min.js"></script>
-  <script src="script.js?v=20261228-google6"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
+  <script src="script.js?v=20261228-google8"></script>
 </body>
 </html>
