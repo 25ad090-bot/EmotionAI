@@ -712,6 +712,12 @@
           <button class="btn ghost small" id="storyPdfBtn" type="button">📄 Download story as PDF</button>
         </article>
         <article class="card">
+          <h3 class="card-title">🗂️ Saved Face &amp; Voice Reports</h3>
+          <p class="card-sub">Session reports saved on the server in <code>reports/&lt;your-email&gt;/face</code> and <code>reports/&lt;your-email&gt;/voice</code>.</p>
+          <ul id="serverReportsList" class="dash-list"></ul>
+          <button class="btn ghost small" id="refreshReportsBtn" type="button">↻ Refresh list</button>
+        </article>
+        <article class="card">
           <h3 class="card-title">Downloads</h3>
           <div class="report-range">
             <label for="reportFrom">From</label><input class="dark-input range-date" id="reportFrom" type="date" />

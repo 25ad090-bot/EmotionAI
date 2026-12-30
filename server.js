@@ -21,6 +21,7 @@ const ROOT = __dirname;
 const PORT = Number(process.env.PORT || 8080);
 const HOST = process.env.HOST || "0.0.0.0";
 const DB_PATH = process.env.DB_PATH || path.join(ROOT, "data", "emotionai.db");
+const REPORTS_ROOT = process.env.REPORTS_DIR || path.join(ROOT, "reports");
 const DEFAULT_GOOGLE_CLIENT_ID = "518995834722-l9c3atg5iuricumhb5ffal6pbm7rop8b.apps.googleusercontent.com";
 
 /* ================= Database ================= */
@@ -74,6 +75,14 @@ db.exec(`
     value TEXT NOT NULL,
     PRIMARY KEY (user_id, key)
   );
+  CREATE TABLE IF NOT EXISTS reports (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    kind TEXT NOT NULL,
+    filename TEXT NOT NULL,
+    created_at INTEGER NOT NULL
+  );
+  CREATE INDEX IF NOT EXISTS idx_reports_user_time ON reports(user_id, created_at DESC);
 `);
 
 /* ================= Auth helpers ================= */
@@ -290,6 +299,43 @@ async function handleApi(req, res, url) {
 
   if (route === "/api/me" && req.method === "GET") {
     return sendJson(res, 200, { user: publicUser(user), sync: getSyncData(user.id) });
+  }
+
+  const userReportsDir = (kind) => {
+    const safeEmail = String(user.email || user.id).replace(/[^a-z0-9@._-]/gi, "_");
+    return path.join(REPORTS_ROOT, safeEmail, kind === "voice-session" ? "voice" : "face");
+  };
+
+  if (route === "/api/reports" && req.method === "POST") {
+    const { kind, filename, content } = await readBody(req);
+    if (!["face-session", "voice-session"].includes(kind)) return sendJson(res, 400, { error: "Unknown report kind." });
+    if (!content || typeof content !== "string") return sendJson(res, 400, { error: "Missing report content." });
+    if (content.length > 1000000) return sendJson(res, 413, { error: "Report too large." });
+    const dir = userReportsDir(kind);
+    fs.mkdirSync(dir, { recursive: true });
+    const base = path.basename(String(filename || "report.md")).replace(/[^a-zA-Z0-9._-]/g, "_") || "report.md";
+    const filePath = path.join(dir, base);
+    fs.writeFileSync(filePath, content, "utf8");
+    const info = db.prepare("INSERT INTO reports (user_id, kind, filename, created_at) VALUES (?, ?, ?, ?)").run(user.id, kind, base, Date.now());
+    return sendJson(res, 200, { ok: true, id: info.lastInsertRowid, kind, filename: base, folder: path.relative(ROOT, filePath) });
+  }
+
+  if (route === "/api/reports" && req.method === "GET") {
+    const rows = db.prepare("SELECT id, kind, filename, created_at FROM reports WHERE user_id = ? ORDER BY created_at DESC LIMIT 100").all(user.id);
+    return sendJson(res, 200, { reports: rows });
+  }
+
+  if (route.startsWith("/api/reports/") && route.endsWith("/download") && req.method === "GET") {
+    const id = Number(route.split("/")[3]);
+    const row = db.prepare("SELECT * FROM reports WHERE id = ? AND user_id = ?").get(id, user.id);
+    if (!row) return sendJson(res, 404, { error: "Report not found." });
+    const filePath = path.join(userReportsDir(row.kind), row.filename);
+    fs.readFile(filePath, (err, data) => {
+      if (err) return sendJson(res, 404, { error: "Report file missing." });
+      res.writeHead(200, { "Content-Type": "text/markdown; charset=utf-8", "Content-Disposition": `attachment; filename="${row.filename}"`, "Cache-Control": "no-store" });
+      res.end(data);
+    });
+    return;
   }
 
   if (route === "/api/profile" && req.method === "PUT") {

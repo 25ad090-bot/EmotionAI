@@ -11,5 +11,8 @@ __pycache__/
 # Local server / logs
 *.log
 
+# Generated face/voice session reports (server-side user files)
+reports/
+
 # SQLite database (server-side user data — never commit)
 data/

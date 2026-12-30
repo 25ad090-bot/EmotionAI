@@ -111,6 +111,10 @@ allowed for the site, and the origins in step 2 must be authorized.
 
 - File: `data/emotionai.db` (SQLite, WAL mode). Override with `DB_PATH=/path/to/db.sqlite`.
 - Back up by copying that single file. It is gitignored — never commit it.
+- Face/voice session reports are also written as Markdown files under
+  `reports/<user-email>/face/` and `reports/<user-email>/voice/` on the server
+  (override with `REPORTS_DIR`). They are listed/downloadable on the Reports page
+  and indexed in the `reports` table. This folder is gitignored too.
 - Docker: persist it with a volume: `docker run -v emotionai-data:/app/data -p 8080:8080 emotionai`.
 - Tables: `users`, `sessions`, `emotion_entries`, `mood_journals`,
   `gratitude_entries`, `user_state` (chat/activities/preferences/stats).
