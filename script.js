@@ -1550,9 +1550,10 @@ function finishGoogleLocalSession(profile) {
   return true;
 }
 async function verifyGoogleIdTokenClientSide(token) {
+  let step = "decode";
   try {
     const parts = String(token || "").split(".");
-    if (parts.length !== 3) return null;
+    if (parts.length !== 3) { window.__googleVerifyFail = "bad-format"; return null; }
     const decodePart = (s) => {
       let b = s.replace(/-/g, "+").replace(/_/g, "/");
       while (b.length % 4) b += "=";
@@ -1563,21 +1564,30 @@ async function verifyGoogleIdTokenClientSide(token) {
     };
     const header = JSON.parse(new TextDecoder().decode(decodePart(parts[0])));
     const payload = JSON.parse(new TextDecoder().decode(decodePart(parts[1])));
-    if (header.alg !== "RS256" || !header.kid) return null;
+    if (header.alg !== "RS256" || !header.kid) { window.__googleVerifyFail = "bad-header"; return null; }
+    step = "certs-fetch";
     const certsRes = await fetch("https://www.googleapis.com/oauth2/v3/certs");
-    if (!certsRes.ok) return null;
+    if (!certsRes.ok) { window.__googleVerifyFail = "certs-fetch-failed"; return null; }
     const certs = await certsRes.json();
     const jwk = (certs.keys || []).find((k) => k.kid === header.kid);
-    if (!jwk) return null;
-    const key = await crypto.subtle.importKey("jwk", { ...jwk, alg: "RS256", use: "sig" }, "RS256", false, ["verify"]);
-    const ok = await crypto.subtle.verify("RS256", key, decodePart(parts[2]), new TextEncoder().encode(parts[0] + "." + parts[1]));
-    if (!ok) return null;
-    if (payload.iss !== "https://accounts.google.com" && payload.iss !== "accounts.google.com") return null;
-    if (payload.aud !== GOOGLE_CLIENT_ID) return null;
-    if (!payload.exp || payload.exp * 1000 <= Date.now()) return null;
-    if (!payload.email || !(payload.email_verified === true || payload.email_verified === "true")) return null;
+    if (!jwk) { window.__googleVerifyFail = "kid-not-found"; return null; }
+    step = "import-key";
+    const cleanJwk = { kty: "RSA", n: jwk.n, e: jwk.e };
+    const key = await crypto.subtle.importKey("jwk", cleanJwk, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["verify"]);
+    step = "verify-signature";
+    const ok = await crypto.subtle.verify(key.algorithm, key, decodePart(parts[2]), new TextEncoder().encode(parts[0] + "." + parts[1]));
+    if (!ok) { window.__googleVerifyFail = "signature-invalid"; return null; }
+    step = "payload-checks";
+    if (payload.iss !== "https://accounts.google.com" && payload.iss !== "accounts.google.com") { window.__googleVerifyFail = "issuer"; return null; }
+    if (payload.aud !== GOOGLE_CLIENT_ID) { window.__googleVerifyFail = "audience-mismatch"; return null; }
+    if (!payload.exp || payload.exp * 1000 <= Date.now()) { window.__googleVerifyFail = "expired"; return null; }
+    if (!payload.email || !(payload.email_verified === true || payload.email_verified === "true")) { window.__googleVerifyFail = "email-not-verified"; return null; }
+    window.__googleVerifyFail = null;
     return { email: payload.email, name: payload.name || "" };
-  } catch (e) { return null; }
+  } catch (e) {
+    window.__googleVerifyFail = step + ": " + String((e && e.message) || e);
+    return null;
+  }
 }
 async function handleGoogleCredential(resp) {
   const r = await dbFetch("/api/google", { method: "POST", body: JSON.stringify({ credential: resp.credential, clientId: GOOGLE_CLIENT_ID }) });
@@ -1593,7 +1603,7 @@ async function handleGoogleCredential(resp) {
   if (profile && finishGoogleLocalSession(profile)) return;
   showAuthForm();
   if (r.data && r.data.error) setAuthError(r.data.error);
-  else setAuthError("Google verification failed. Make sure http://localhost:3000 and https://25ad090-bot.github.io are Authorized JavaScript origins for this Client ID, then try again — or use email/demo below.");
+  else setAuthError("Google verification failed (" + (window.__googleVerifyFail || "unknown") + "). Make sure http://localhost:3000 and https://25ad090-bot.github.io are Authorized JavaScript origins for this Client ID, then try again — or use email/demo below.");
 }
 let googleTokenClient = null;
 function launchGooglePopup() {
